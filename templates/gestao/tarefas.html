@@ -1,223 +1,157 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão - Tarefas</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body { background-color: #f5f5f5; }
-        .sidebar { min-height: 100vh; background: #1a1a2e; }
-        .sidebar a { color: #fff; text-decoration: none; padding: 10px 15px; display: block; }
-        .sidebar a:hover { background: #16213e; }
-        .sidebar a.active { background: #0f3460; border-left: 3px solid #e94560; }
-        .task-item { transition: all 0.2s; cursor: pointer; }
-        .task-item:hover { background-color: #f8f9fa; }
-        .completed-task { opacity: 0.7; }
-    </style>
-</head>
-<body>
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-md-2 sidebar p-0">
-                <div class="p-3 text-white border-bottom">
-                    <h5 class="mb-0"><i class="bi bi-kanban"></i> Gestão</h5>
-                </div>
-                <nav class="nav flex-column">
-                    <a href="/gestao/painel"><i class="bi bi-speedometer2 me-2"></i>Painel</a>
-                    <a href="/gestao/tarefas" class="active"><i class="bi bi-list-task me-2"></i>Tarefas</a>
-                    <a href="/gestao/atividades"><i class="bi bi-activity me-2"></i>Atividades</a>
-                    <a href="/gestao/divisoes"><i class="bi bi-flag me-2"></i>Divisões</a>
-                    <a href="/gestao/grupos"><i class="bi bi-people me-2"></i>Grupos</a>
-                    <a href="/gestao/responsaveis"><i class="bi bi-person me-2"></i>Responsáveis</a>
-                    <a href="/gestao/lojas"><i class="bi bi-shop me-2"></i>Lojas</a>
-                    <a href="/gestao/painel" class="border-top mt-3"><i class="bi bi-arrow-left me-2"></i>Voltar</a>
-                </nav>
-            </div>
-            <div class="col-md-10 p-4">
-                <h4 class="mb-4">Tarefas</h4>
-                
-                <div class="card mb-4">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Nova Tarefa</h5>
-                    </div>
-                    <div class="card-body">
-                        <form action="/tarefa/criar" method="POST" class="row g-3">
-                            <div class="col-md-4">
-                                <input type="text" class="form-control" name="titulo_checkpoint" placeholder="Título da tarefa" required>
-                            </div>
-                            <div class="col-md-3">
-                                <select class="form-select" id="id_grupo" onchange="filtrarLojas()">
-                                    <option value="">Filtrar por grupo</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <select class="form-select" name="id_loja" id="id_loja">
-                                    <option value="">Selecione uma loja</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select class="form-select" name="id_atividade" id="id_atividade">
-                                    <option value="">Selecione atividade</option>
-                                </select>
-                            </div>
-                            <div class="col-md-12">
-                                <textarea class="form-control" name="detalhes" placeholder="Detalhes da tarefa" rows="2"></textarea>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Data Início</label>
-                                <input type="datetime-local" class="form-control" name="data_inicio">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Data Fim</label>
-                                <input type="datetime-local" class="form-control" name="data_fim">
-                            </div>
-                            <div class="col-md-2">
-                                <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-plus-lg"></i> Criar Tarefa</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                
-                <div class="card">
-                    <div class="card-header bg-dark text-white">
-                        <h5 class="mb-0">Lista de Tarefas ({{ tarefas|length }})</h5>
-                    </div>
-                    <div class="card-body">
-                        {% if tarefas|length == 0 %}
-                        <p class="text-muted text-center">Nenhuma tarefa cadastrada</p>
-                        {% else %}
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Status</th>
-                                    <th>Título</th>
-                                    <th>Loja</th>
-                                    <th>Atividade</th>
-                                    <th>Data Início</th>
-                                    <th>Data Fim</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for t in tarefas %}
-                                <tr class="{% if t.status == 1 %}table-success completed-task{% endif %}">
-                                    <td>
-                                        {% if t.status == 1 %}
-                                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Concluída</span>
-                                        {% else %}
-                                        <span class="badge bg-warning text-dark"><i class="bi bi-clock"></i> Pendente</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <strong>{{ t.titulo_checkpoint }}</strong>
-                                        {% if t.detalhes %}
-                                        <br><small class="text-muted">{{ t.detalhes }}</small>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if t.loja %}
-                                        {{ t.loja.nome_loja }}
-                                        {% if t.loja.grupo %}
-                                        <br><small class="text-muted">{{ t.loja.grupo.nome_grupo }}</small>
-                                        {% endif %}
-                                        {% else %}
-                                        -
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if t.atividade %}
-                                        <span class="badge bg-secondary">{{ t.atividade.titulo_atividade }}</span>
-                                        {% else %}
-                                        -
-                                        {% endif %}
-                                    </td>
-                                    <td>{{ t.data_inicio.strftime('%d/%m/%Y %H:%M') if t.data_inicio else '-' }}</td>
-                                    <td>{{ t.data_fim.strftime('%d/%m/%Y %H:%M') if t.data_fim else '-' }}</td>
-                                    <td>
-                                        {% if t.status == 0 %}
-                                        <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/concluir" method="POST" style="display:inline;">
-                                            <button type="submit" class="btn btn-success btn-sm" title="Marcar como concluída">
-                                                <i class="bi bi-check-lg"></i>
-                                            </button>
-                                        </form>
-                                        {% else %}
-                                        <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/reabrir" method="POST" style="display:inline;">
-                                            <button type="submit" class="btn btn-warning btn-sm" title="Reabrir tarefa">
-                                                <i class="bi bi-arrow-counterclockwise"></i>
-                                            </button>
-                                        </form>
-                                        {% endif %}
-                                        <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/excluir" method="POST" style="display:inline;" onsubmit="return confirm('Excluir esta tarefa?')">
-                                            <button type="submit" class="btn btn-danger btn-sm" title="Excluir">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
+{% extends "gestao/base.html" %}
+{% block title %}Tarefas{% endblock %}
+{% block content %}
+<style>
+.task-item { transition: all 0.2s; cursor: pointer; }
+.task-item:hover { background-color: #f8f9fa; }
+.completed-task { opacity: 0.7; }
+</style>
+
+<h4 class="mb-4">Tarefas</h4>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Nova Tarefa</h5>
     </div>
+    <div class="card-body">
+        <form action="/tarefa/criar" method="POST" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="titulo_checkpoint" placeholder="Título da tarefa" required>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="id_grupo" onchange="filtrarLojas()">
+                    <option value="">Filtrar por grupo</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="id_loja" id="id_loja">
+                    <option value="">Selecione uma loja</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="id_atividade" id="id_atividade">
+                    <option value="">Selecione atividade</option>
+                </select>
+            </div>
+            <div class="col-md-12">
+                <textarea class="form-control" name="detalhes" placeholder="Detalhes da tarefa" rows="2"></textarea>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Data Início</label>
+                <input type="datetime-local" class="form-control" name="data_inicio">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Data Fim</label>
+                <input type="datetime-local" class="form-control" name="data_fim">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-plus-lg"></i> Criar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">Lista de Tarefas ({{ tarefas|length }})</h5>
+    </div>
+    <div class="card-body">
+        {% if tarefas|length == 0 %}
+        <p class="text-muted text-center">Nenhuma tarefa cadastrada</p>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="d-none d-md-table-header">
+                    <tr>
+                        <th>Status</th>
+                        <th>Título</th>
+                        <th>Loja</th>
+                        <th>Atividade</th>
+                        <th>Data Início</th>
+                        <th>Data Fim</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tarefas %}
+                    <tr class="{% if t.status == 1 %}table-success completed-task{% endif %}">
+                        <td data-label="Status">
+                            {% if t.status == 1 %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Concluída</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark"><i class="bi bi-clock"></i> Pendente</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Título">
+                            <strong>{{ t.titulo_checkpoint }}</strong>
+                            {% if t.detalhes %}<br><small class="text-muted">{{ t.detalhes }}</small>{% endif %}
+                        </td>
+                        <td data-label="Loja">{% if t.loja %}{{ t.loja.nome_loja }}{% else %}-{% endif %}</td>
+                        <td data-label="Atividade">{% if t.atividade %}<span class="badge bg-secondary">{{ t.atividade.titulo_atividade }}</span>{% else %}-{% endif %}</td>
+                        <td data-label="Ini">{{ t.data_inicio.strftime('%d/%m/%Y %H:%M') if t.data_inicio else '-' }}</td>
+                        <td data-label="Fim">{{ t.data_fim.strftime('%d/%m/%Y %H:%M') if t.data_fim else '-' }}</td>
+                        <td data-label="Ações">
+                            {% if t.status == 0 %}
+                            <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/concluir" method="POST"><button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i></button></form>
+                            {% else %}
+                            <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/reabrir" method="POST"><button type="submit" class="btn btn-warning btn-sm"><i class="bi bi-arrow-counterclockwise"></i></button></form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const gruposData = {{ grupos_json | safe }};
+const lojasData = {{ lojas_json | safe }};
+const atividadesData = {{ atividades_json | safe }};
+
+functionocarGrupos() {
+    const grupoSelect = document.getElementById('id_grupo');
+    gruposData.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.id_grupo;
+        opt.textContent = g.nome_grupo;
+        grupoSelect.appendChild(opt);
+    });
+    carregarLojas();
+    carregarAtividades();
+}
+
+function carregarLojas() {
+    const grupoId = document.getElementById('id_grupo').value;
+    const lojaSelect = document.getElementById('id_loja');
+    lojaSelect.innerHTML = '<option value="">Selecione uma loja</option>';
     
-    <script>
-    const gruposData = {{ grupos_json | safe }};
-    const lojasData = {{ lojas_json | safe }};
-    const atividadesData = {{ atividades_json | safe }};
+    const lojasFiltradas = grupoId ? lojasData.filter(l => l.id_grupo == grupoId) : lojasData;
     
-    function carregarGrupos() {
-        const grupoSelect = document.getElementById('id_grupo');
-        gruposData.forEach(g => {
-            const opt = document.createElement('option');
-            opt.value = g.id_grupo;
-            opt.textContent = g.nome_grupo;
-            grupoSelect.appendChild(opt);
-        });
-        carregarLojas();
-        carregarAtividades();
-    }
-    
-    function carregarLojas() {
-        const grupoId = document.getElementById('id_grupo').value;
-        const lojaSelect = document.getElementById('id_loja');
-        lojaSelect.innerHTML = '<option value="">Selecione uma loja</option>';
-        
-        const lojasFiltradas = grupoId 
-            ? lojasData.filter(l => l.id_grupo == grupoId)
-            : lojasData;
-        
-        lojasFiltradas.forEach(l => {
-            const opt = document.createElement('option');
-            opt.value = l.id_loja;
-            opt.textContent = l.nome_loja + (l.grupo_nome ? ' (' + l.grupo_nome + ')' : '');
-            lojaSelect.appendChild(opt);
-        });
-    }
-    
-    function carregarAtividades() {
-        const atividadeSelect = document.getElementById('id_atividade');
-        atividadeSelect.innerHTML = '<option value="">Selecione atividade</option>';
-        
-        atividadesData.forEach(a => {
-            const opt = document.createElement('option');
-            opt.value = a.id_atividade;
-            opt.textContent = a.titulo_atividade;
-            atividadeSelect.appendChild(opt);
-        });
-    }
-    
-    function filtrarLojas() {
-        carregarLojas();
-    }
-    
-    document.addEventListener('DOMContentLoaded', carregarGrupos);
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    lojasFiltradas.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.id_loja;
+        opt.textContent = l.nome_loja + (l.grupo_nome ? ' (' + l.grupo_nome + ')' : '');
+        lojaSelect.appendChild(opt);
+    });
+}
+
+function carregarAtividades() {
+    const atividadeSelect = document.getElementById('id_atividade');
+    atividadeSelect.innerHTML = '<option value="">Selecione atividade</option>';
+    atividadesData.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id_atividade;
+        opt.textContent = a.titulo_atividade;
+        atividadeSelect.appendChild(opt);
+    });
+}
+
+function filtrarLojas() { carregarLojas(); }
+document.addEventListener('DOMContentLoaded', carregarGrupos);
+</script>
+{% endblock %}

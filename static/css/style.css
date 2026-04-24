@@ -250,3 +250,143 @@ body {
     height: 40px;
     cursor: pointer;
 }
+
+/* Responsividade para telas < 450px */
+@media (max-width: 450px) {
+    .container-fluid {
+        padding: 0.5rem;
+    }
+    
+    .col-md-2, .col-md-10 {
+        width: 100%;
+    }
+    
+    .sidebar {
+        min-height: auto;
+        padding: 0.5rem !important;
+    }
+    
+    .sidebar .nav.flex-column {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    
+    .sidebar a {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+    
+    .sidebar h5 {
+        font-size: 1rem;
+    }
+    
+    .p-4 {
+        padding: 0.75rem !important;
+    }
+    
+    h4, h5 {
+        font-size: 1rem;
+    }
+    
+    .card {
+        margin-bottom: 0.75rem;
+    }
+    
+    .card-header, .card-body {
+        padding: 0.75rem;
+    }
+    
+    .table {
+        font-size: 0.7rem;
+    }
+    
+    .table th, .table td {
+        padding: 0.25rem;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .row {
+        margin-left: -0.25rem;
+        margin-right: -0.25rem;
+    }
+    
+    .col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-10, .col-md-12 {
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+    
+    .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+    
+    .btn-sm {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.7rem;
+    }
+    
+    .form-control, .form-select {
+        font-size: 0.85rem;
+        padding: 0.375rem 0.5rem;
+    }
+    
+    input[type="datetime-local"],
+    input[type="date"],
+    input[type="time"] {
+        font-size: 0.85rem;
+    }
+    
+    .stat-card .card-body {
+        padding: 0.75rem;
+    }
+    
+    .stat-card h2 {
+        font-size: 1.25rem;
+    }
+    
+    .stat-card p {
+        font-size: 0.7rem;
+        margin-bottom: 0;
+    }
+    
+    .list-group-item {
+        padding: 0.5rem;
+    }
+    
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+    
+    .modal-content {
+        padding: 0.5rem;
+    }
+    
+    .d-flex {
+        flex-wrap: wrap;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem !important;
+    }
+    
+    .badge {
+        font-size: 0.65rem;
+        padding: 0.2em 0.4em;
+    }
+    
+    .navbar-brand {
+        font-size: 1rem;
+    }
+    
+    .navbar {
+        padding: 0.5rem 1rem;
+    }
+    
+    .navbar-brand, .btn {
+        font-size: 0.85rem;
+    }
+}
