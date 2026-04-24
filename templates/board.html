@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}{{ board_name }} - Kanban{% endblock %}
+
+{% block content %}
+<div id="app" class="kanban-container">
+    <div class="kanban-header">
+        <h4>{{ board_name }}</h4>
+        <div class="kanban-actions">
+            <button class="btn btn-outline-light btn-sm" @click="showTagModal = true">
+                <i class="bi bi-tags"></i> Tags
+            </button>
+            <button class="btn btn-success btn-sm" @click="addColumn">
+                <i class="bi bi-plus-lg"></i> Coluna
+            </button>
+        </div>
+    </div>
+
+    <div class="kanban-board" ref="board">
+        <div v-for="column in columns" :key="column.id" class="kanban-column"
+             :data-column-id="column.id">
+            <div class="column-header">
+                <span class="column-title">{{'{{'}} column.name {{'}}'}}</span>
+                <span class="column-count">{{'{{'}} column.tasks.length {{'}}'}}</span>
+                <div class="column-actions">
+                    <button class="btn btn-sm" @click="editColumn(column)">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm text-danger" @click="deleteColumn(column.id)">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="column-tasks" :data-column-id="column.id">
+                <div v-for="task in column.tasks" :key="task.id" class="task-card"
+                     :data-task-id="task.id" @click="openTaskModal(task)">
+                    <div class="task-priority" :class="'priority-' + task.priority"></div>
+                    <div class="task-title">{{'{{'}} task.title {{'}}'}}</div>
+                    <div class="task-tags" v-if="task.tags.length > 0">
+                        <span v-for="tag in task.tags" class="task-tag" 
+                              :style="{backgroundColor: tag.color}">
+                            {{'{{'}} tag.name {{'}}'}}
+                        </span>
+                    </div>
+                    <div class="task-meta">
+                        <span v-if="task.comments_count > 0">
+                            <i class="bi bi-chat-dots"></i> {{'{{'}} task.comments_count {{'}}'}}
+                        </span>
+                    </div>
+                </div>
+                <div class="add-task-btn" @click="addTask(column.id)">
+                    <i class="bi bi-plus"></i> Adicionar tarefa
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" :class="{show: showTaskModal}" :style="{display: showTaskModal ? 'block' : 'none'}"
+         tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Tarefa</h5>
+                    <button type="button" class="btn-close" @click="closeTaskModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label class="form-label">Título</label>
+                                <input type="text" class="form-control" v-model="currentTask.title">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descrição</label>
+                                <textarea class="form-control" v-model="currentTask.description" rows="3"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Prioridade</label>
+                                <select class="form-select" v-model="currentTask.priority">
+                                    <option value="low">Baixa</option>
+                                    <option value="medium">Média</option>
+                                    <option value="high">Alta</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tags</label>
+                                <div class="tag-selector">
+                                    <span v-for="tag in allTags" :key="tag.id" 
+                                          class="tag-option"
+                                          :class="{active: isTagSelected(tag.id)}"
+                                          :style="{backgroundColor: tag.color}"
+                                          @click="toggleTag(tag.id)">
+                                        {{'{{'}} tag.name {{'}}'}}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <button class="nav-link" :class="{active: taskTab === 'comments'}"
+                                            @click="taskTab = 'comments'">
+                                        Comentários (<span v-text="currentTask.comments ? currentTask.comments.length : 0"></span>)
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link" :class="{active: taskTab === 'history'}"
+                                            @click="taskTab = 'history'">
+                                        Histórico
+                                    </button>
+                                </li>
+                            </ul>
+                            <div class="tab-content mt-3">
+                                <div v-if="taskTab === 'comments'">
+                                    <div v-for="comment in currentTask.comments" :key="comment.id" class="comment-item">
+                                        <p class="mb-1">{{'{{'}} comment.content {{'}}'}}</p>
+                                        <small class="text-muted">{{'{{'}} new Date(comment.created_at).toLocaleString() {{'}}'}}</small>
+                                        <button class="btn btn-sm text-danger" @click="deleteComment(comment.id)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <textarea class="form-control" v-model="newComment" placeholder="Novo comentário..."></textarea>
+                                        <button class="btn btn-primary btn-sm mt-2" @click="addComment">Adicionar</button>
+                                    </div>
+                                </div>
+                                <div v-if="taskTab === 'history'">
+                                    <div v-for="h in currentTask.history" :key="h.id" class="history-item">
+                                        <strong>{{'{{'}} h.action {{'}}'}}</strong> 
+                                        <span v-if="h.field">{{'{{'}} h.field {{'}}'}}: </span>
+                                        <span class="text-muted">{{'{{'}} h.old_value {{'}}'}} → {{'{{'}} h.new_value {{'}}'}}</span>
+                                        <small class="text-muted d-block">{{'{{'}} new Date(h.created_at).toLocaleString() {{'}}'}}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" @click="deleteTask">Excluir</button>
+                    <button class="btn btn-secondary" @click="closeTaskModal">Cancelar</button>
+                    <button class="btn btn-primary" @click="saveTask">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade" :class="{show: showTaskModal}" v-if="showTaskModal"></div>
+
+    <div class="modal fade" :class="{show: showTagModal}" :style="{display: showTagModal ? 'block' : 'none'}"
+         tabindex="-1" @click.self="showTagModal = false">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Gerenciar Tags</h5>
+                    <button type="button" class="btn-close" @click="showTagModal = false"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" v-model="newTag.name" placeholder="Nome da tag">
+                    </div>
+                    <div class="mb-3">
+                        <input type="color" class="form-control form-control-color" v-model="newTag.color">
+                    </div>
+                    <button class="btn btn-primary btn-sm" @click="createTag">Criar Tag</button>
+                    <hr>
+                    <div class="tag-list">
+                        <span v-for="tag in allTags" :key="tag.id" class="tag-option me-2 mb-2"
+                              :style="{backgroundColor: tag.color}">
+                            {{'{{'}} tag.name {{'}}'}}
+                            <i class="bi bi-x-circle cursor-pointer" @click="deleteTag(tag.id)"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade" :class="{show: showTagModal}" v-if="showTagModal"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const { createApp, ref, reactive, nextTick } = Vue;
+
+createApp({
+    data() {
+        return {
+            boardId: {{ board_id }},
+            boardName: '{{ board_name }}',
+            columns: [],
+            allTags: [],
+            showTaskModal: false,
+            showTagModal: false,
+            taskTab: 'comments',
+            currentTask: {
+                id: null,
+                title: '',
+                description: '',
+                priority: 'medium',
+                tags: [],
+                comments: [],
+                history: []
+            },
+            newComment: '',
+            newTag: { name: '', color: '#6c757d' }
+        };
+    },
+    mounted() {
+        this.fetchBoard();
+        this.fetchTags();
+    },
+    updated() {
+        this.initSortable();
+    },
+    methods: {
+        async fetchBoard() {
+            const res = await fetch('/api/boards/' + this.boardId);
+            const board = await res.json();
+            this.boardName = board.name;
+            this.columns = board.columns;
+        },
+        async fetchTags() {
+            const res = await fetch('/api/tags');
+            this.allTags = await res.json();
+        },
+        async addColumn() {
+            const name = prompt('Nome da coluna:');
+            if (!name) return;
+            await fetch('/api/boards/' + this.boardId + '/columns', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name})
+            });
+            this.fetchBoard();
+        },
+        async editColumn(column) {
+            const name = prompt('Novo nome:', column.name);
+            if (!name) return;
+            await fetch('/api/columns/' + column.id, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name})
+            });
+            this.fetchBoard();
+        },
+        async deleteColumn(columnId) {
+            if (!confirm('Excluir coluna e todas as tarefas?')) return;
+            await fetch('/api/columns/' + columnId, {method: 'DELETE'});
+            this.fetchBoard();
+        },
+        async addTask(columnId) {
+            await fetch('/api/columns/' + columnId + '/tasks', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title: 'Nova Tarefa'})
+            });
+            this.fetchBoard();
+        },
+        async openTaskModal(task) {
+            const res = await fetch('/api/tasks/' + task.id);
+            this.currentTask = await res.json();
+            this.showTaskModal = true;
+            this.taskTab = 'comments';
+        },
+        closeTaskModal() {
+            this.showTaskModal = false;
+        },
+        async saveTask() {
+            await fetch('/api/tasks/' + this.currentTask.id, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    title: this.currentTask.title,
+                    description: this.currentTask.description,
+                    priority: this.currentTask.priority
+                })
+            });
+            this.closeTaskModal();
+            this.fetchBoard();
+        },
+        async deleteTask() {
+            if (!confirm('Excluir tarefa?')) return;
+            await fetch('/api/tasks/' + this.currentTask.id, {method: 'DELETE'});
+            this.closeTaskModal();
+            this.fetchBoard();
+        },
+        isTagSelected(tagId) {
+            return this.currentTask.tags.some(t => t.id === tagId);
+        },
+        async toggleTag(tagId) {
+            if (this.isTagSelected(tagId)) {
+                await fetch('/api/tasks/' + this.currentTask.id + '/tags/' + tagId, {method: 'DELETE'});
+            } else {
+                await fetch('/api/tasks/' + this.currentTask.id + '/tags', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({tag_id: tagId})
+                });
+            }
+            const res = await fetch('/api/tasks/' + this.currentTask.id);
+            this.currentTask = await res.json();
+        },
+        async addComment() {
+            if (!this.newComment.trim()) return;
+            await fetch('/api/tasks/' + this.currentTask.id + '/comments', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({content: this.newComment})
+            });
+            this.newComment = '';
+            const res = await fetch('/api/tasks/' + this.currentTask.id);
+            this.currentTask = await res.json();
+        },
+        async deleteComment(commentId) {
+            await fetch('/api/comments/' + commentId, {method: 'DELETE'});
+            const res = await fetch('/api/tasks/' + this.currentTask.id);
+            this.currentTask = await res.json();
+        },
+        async createTag() {
+            if (!this.newTag.name.trim()) return;
+            await fetch('/api/tags', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(this.newTag)
+            });
+            this.newTag = { name: '', color: '#6c757d' };
+            this.fetchTags();
+        },
+        async deleteTag(tagId) {
+            await fetch('/api/tags/' + tagId, {method: 'DELETE'});
+            this.fetchTags();
+        },
+        initSortable() {
+            const columns = document.querySelectorAll('.column-tasks');
+            columns.forEach(col => {
+                if (col.sortable) return;
+                Sortable.create(col, {
+                    group: 'tasks',
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    onEnd: evt => {
+                        const taskId = parseInt(evt.item.dataset.taskId);
+                        const columnId = parseInt(evt.to.dataset.columnId);
+                        const position = evt.newIndex;
+                        fetch('/api/tasks/reorder', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                tasks: [{id: taskId, column_id: columnId, position}]
+                            })
+                        });
+                    }
+                });
+            });
+        }
+    }
+}).mount('#app');
+</script>
+{% endblock %}
