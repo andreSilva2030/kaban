@@ -165,6 +165,30 @@ def excluir_loja(id):
     return redirect(url_for('gestao.lojas'))
 
 
+@bp.route('/lojas/<int:id>/editar')
+def editar_loja(id):
+    loja = LojaController.buscar_por_id(id)
+    if not loja:
+        return redirect(url_for('gestao.lojas'))
+    grupos = GrupoController.listar_todos()
+    return render_template('gestao/loja_edit.html', loja=loja, grupos=grupos)
+
+
+@bp.route('/lojas/<int:id>/atualizar', methods=['POST'])
+def atualizar_loja(id):
+    data = request.form.to_dict()
+    if data.get('id_grupo') and data['id_grupo'] == '':
+        data['id_grupo'] = None
+    elif data.get('id_grupo'):
+        data['id_grupo'] = int(data['id_grupo'])
+    if 'qtd_pessoas' in data:
+        data['qtd_pessoas'] = int(data['qtd_pessoas'])
+    if 'ativa' in data:
+        data['ativa'] = int(data['ativa'])
+    LojaController.atualizar(id, data)
+    return redirect(url_for('gestao.lojas'))
+
+
 @bp.route('/atividades')
 def atividades():
     atividades = AtividadeController.listar_todas()

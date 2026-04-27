@@ -24,7 +24,9 @@ class LojaController:
             endereco=data.get('endereco'),
             cidade=data.get('cidade'),
             estado=data.get('estado'),
-            ativa=data.get('ativa', 1)
+            ativa=data.get('ativa', 1),
+            qtd_pessoas=data.get('qtd_pessoas', 0),
+            qtd_sku=data.get('qtd_sku', 0)
         )
         db.session.add(loja)
         db.session.commit()
@@ -49,6 +51,10 @@ class LojaController:
             loja.estado = data['estado']
         if 'ativa' in data:
             loja.ativa = data['ativa']
+        if 'qtd_pessoas' in data:
+            loja.qtd_pessoas = data['qtd_pessoas']
+        if 'qtd_sku' in data:
+            loja.qtd_sku = data['qtd_sku']
         db.session.commit()
         return loja
 

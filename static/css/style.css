@@ -390,3 +390,21 @@ body {
         font-size: 0.85rem;
     }
 }
+
+/* Telas < 425px - formulários empilhados */
+@media (max-width: 425px) {
+    .row.g-3 {
+        --bs-gutter-x: 0.5rem;
+    }
+    
+    .form-row {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-row > [class*="col-"] {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}

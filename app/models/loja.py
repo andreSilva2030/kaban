@@ -13,6 +13,8 @@ class Loja(db.Model):
     cidade = db.Column(db.String(50))
     estado = db.Column(db.String(2))
     ativa = db.Column(db.Integer, default=1)
+    qtd_pessoas = db.Column(db.Integer, default=0)
+    qtd_sku = db.Column(db.Integer, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     grupo = db.relationship('GrupoTrabalho', backref='lojas')
@@ -27,6 +29,8 @@ class Loja(db.Model):
             'cidade': self.cidade,
             'estado': self.estado,
             'ativa': self.ativa,
+            'qtd_pessoas': self.qtd_pessoas,
+            'qtd_sku': self.qtd_sku,
             'grupo_nome': self.grupo.nome_grupo if self.grupo else None,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
