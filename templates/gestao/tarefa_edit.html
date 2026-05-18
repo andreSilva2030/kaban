@@ -1,0 +1,219 @@
+{% extends "gestao/base.html" %}
+
+{% block title %}Editar Tarefa{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkbox-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        background: #f9fafb;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .checkbox-grid .form-check {
+        margin: 0;
+        padding: 0.3rem 0.5rem;
+        border-radius: 0.25rem;
+        transition: background-color 0.15s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .checkbox-grid .form-check-label {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #374151;
+        cursor: pointer;
+    }
+
+    .checkbox-grid .form-check-input {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+    }
+
+    .checkbox-grid .form-check:hover {
+        background-color: #eef2ff;
+    }
+
+    .checkbox-grid .form-check-input:checked + .form-check-label {
+        color: #4338ca;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Editar Tarefa</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/tarefa/{{ tarefa.id_checkpoint_tarefa }}/atualizar" method="POST" id="formTarefa">
+                    <input type="hidden" name="id_grupo" id="id_grupo_hidden">
+                    <input type="hidden" name="id_loja" id="id_loja_hidden">
+                    <input type="hidden" name="id_atividades" id="id_atividades_hidden">
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Título da Tarefa</label>
+                        <input type="text" class="form-control" name="titulo_checkpoint" value="{{ tarefa.titulo_checkpoint }}" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Detalhes / Observações</label>
+                        <textarea class="form-control" name="detalhes" rows="3">{{ tarefa.detalhes or '' }}</textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Grupo de Trabalho</label>
+                        <select class="form-select" id="id_grupo" onchange="filtrarLojas()">
+                            <option value="">Selecione o Grupo</option>
+                            {% for g in grupos %}
+                            <option value="{{ g.id_grupo }}" {% if tarefa.id_grupo == g.id_grupo %}selected{% endif %}>{{ g.nome_grupo }} {% if g.responsavel %} ({{ g.responsavel.nome }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Unidade / Loja</label>
+                        <select class="form-select" id="id_loja">
+                            <option value="">Selecione a Loja</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Atividades</label>
+                        <div id="atividadesGrid" class="checkbox-grid">
+                        </div>
+                        <div class="mt-2 text-center">
+                            <span class="badge bg-warning" id="countAtividades">0</span> selecionadas
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Data Início</label>
+                        <input type="datetime-local" class="form-control" name="data_inicio" value="{{ tarefa.data_inicio.strftime('%Y-%m-%dT%H:%M') if tarefa.data_inicio else '' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Data Fim</label>
+                        <input type="datetime-local" class="form-control" name="data_fim" value="{{ tarefa.data_fim.strftime('%Y-%m-%dT%H:%M') if tarefa.data_fim else '' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Status</label>
+                        <select class="form-select" name="status">
+                            <option value="0" {% if tarefa.status == 0 %}selected{% endif %}>Pendente</option>
+                            <option value="1" {% if tarefa.status == 1 %}selected{% endif %}>Concluída</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-bold">
+                            <i class="bi bi-check-lg me-2"></i>Salvar Alterações
+                        </button>
+                        <a href="/gestao/tarefas" class="btn btn-light px-4 py-2 fw-bold">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const lojasData = [
+        {% for l in lojas %}
+        {
+            id_loja: {{ l.id_loja }},
+            nome_loja: "{{ l.nome_loja }}",
+            id_grupos: {{ l.grupos|map(attribute='id_grupo')|list|tojson }}
+        },
+        {% endfor %}
+    ];
+
+    const atividadesData = [
+        {% for a in atividades %}
+        {
+            id_atividade: {{ a.id_atividade }},
+            titulo_atividade: "{{ a.titulo_atividade }}"
+        },
+        {% endfor %}
+    ];
+
+    const currentLojaId = {{ tarefa.id_loja or 'null' }};
+    const currentAtividades = {{ tarefa.checkpoint_atividades|map(attribute='id_atividade')|list|tojson }};
+
+    function filtrarLojas() {
+        const grupoId = document.getElementById('id_grupo').value;
+        const lojaSelect = document.getElementById('id_loja');
+        lojaSelect.innerHTML = '<option value="">Selecione uma loja</option>';
+
+        const lojasFiltradas = grupoId ? lojasData.filter(l => l.id_grupos.includes(parseInt(grupoId))) : lojasData;
+
+        lojasFiltradas.forEach(l => {
+            const opt = document.createElement('option');
+            opt.value = l.id_loja;
+            opt.textContent = l.nome_loja;
+            if (l.id_loja === currentLojaId) opt.selected = true;
+            lojaSelect.appendChild(opt);
+        });
+    }
+
+    function renderAtividadesGrid() {
+        const container = document.getElementById('atividadesGrid');
+        container.innerHTML = '';
+
+        atividadesData.forEach(a => {
+            const div = document.createElement('div');
+            div.className = 'form-check';
+            const isChecked = currentAtividades.includes(a.id_atividade);
+            div.innerHTML = `
+                <input class="form-check-input atividade-checkbox" type="checkbox"
+                    id="atividade_${a.id_atividade}" value="${a.id_atividade}"
+                    ${isChecked ? 'checked' : ''}>
+                <label class="form-check-label" for="atividade_${a.id_atividade}">${a.titulo_atividade}</label>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.atividade-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateAtividadesCount);
+        });
+
+        updateAtividadesCount();
+    }
+
+    function updateAtividadesCount() {
+        const checked = document.querySelectorAll('.atividade-checkbox:checked').length;
+        document.getElementById('countAtividades').textContent = checked;
+    }
+
+    document.getElementById('formTarefa').addEventListener('submit', function(e) {
+        const primeiroGrupo = document.querySelector('.grupo-checkbox:checked');
+        const primeiraLoja = document.querySelector('.loja-checkbox:checked');
+        const checkedAtividades = document.querySelectorAll('.atividade-checkbox:checked');
+
+        document.getElementById('id_grupo_hidden').value = document.getElementById('id_grupo').value;
+        document.getElementById('id_loja_hidden').value = document.getElementById('id_loja').value;
+
+        const valoresAtividades = Array.from(checkedAtividades).map(cb => cb.value);
+        document.getElementById('id_atividades_hidden').value = JSON.stringify(valoresAtividades);
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        filtrarLojas();
+        renderAtividadesGrid();
+    });
+</script>
+{% endblock %}

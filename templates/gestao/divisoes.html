@@ -1,60 +1,244 @@
 {% extends "gestao/base.html" %}
-{% block title %}Divisões{% endblock %}
-{% block content %}
-<h4 class="mb-4">Divisões de Bandeira</h4>
 
-<div class="card mb-4">
-    <div class="card-header">
-        <h5 class="mb-0">Nova Divisão</h5>
-    </div>
-    <div class="card-body">
-        <form action="/gestao/divisoes/criar" method="POST" class="row g-3">
-            <div class="col-md-6">
-                <input type="text" class="form-control" name="nome_divisao" placeholder="Nome da divisão" required>
+{% block title %}Divisões & Bandeiras{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        height: 100%;
+        transition: transform 0.2s ease;
+    }
+    .card-custom:hover {
+        transform: translateY(-5px);
+    }
+    
+    .card-header-custom {
+        background: transparent;
+        border-bottom: 1px solid #eee;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .table-consolidado th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        border-top: none;
+    }
+    
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+    
+    .badge-soft-success { background-color: #dcfce7; color: #15803d; }
+    .badge-soft-primary { background-color: #e0e7ff; color: #4338ca; }
+    .badge-soft-info { background-color: #e0f2fe; color: #0369a1; }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold mb-2">Divisões & Bandeiras</h1>
+                <p class="lead opacity-75 mb-0">Gerencie as divisões organizacionais, segmente suas bandeiras e acompanhe a distribuição de grupos e unidades por setor.</p>
             </div>
-            <div class="col-md-4">
-                <input type="text" class="form-control" name="descricao" placeholder="Descrição">
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-diagram-3 display-3 opacity-50"></i>
             </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Criar</button>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body">
+<div class="row g-4 mb-5">
+    <!-- Form Section -->
+    <div class="col-lg-5">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle-fill me-2 text-primary"></i>Nova Divisão</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/gestao/divisoes/criar" method="POST" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-custom">Nome da Divisão / Bandeira</label>
+                        <input type="text" class="form-control form-control-lg fs-6" name="nome_divisao" placeholder="Ex: Divisão Sul" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Descrição Estratégica</label>
+                        <textarea class="form-control" name="descricao" rows="3" placeholder="Breve descrição dos objetivos desta divisão..."></textarea>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>Cadastrar Divisão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consolidated Table Section -->
+    <div class="col-lg-7">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-graph-up-arrow me-2 text-success"></i>Resumo de Distribuição</h5>
+                <span class="badge rounded-pill bg-light text-dark px-3">{{ divisoes|length }} Divisões</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-consolidado mb-0 align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Divisão</th>
+                                <th class="text-center">Grupos</th>
+                                <th class="text-center">Lojas</th>
+                                <th class="text-end pe-4">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in divisoes %}
+                            {% set ns = namespace(lojas=0) %}
+                            {% for g in d.grupos %}
+                                {% set ns.lojas = ns.lojas + (g.lojas_count or 0) %}
+                            {% endfor %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">{{ d.nome_divisao }}</div>
+                                    <div class="small text-muted">ID: #{{ d.id_divisao }}</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-soft-primary rounded-pill px-3">{{ d.grupos|length }}</span>
+                                </td>
+                                <td class="text-center fw-bold">{{ ns.lojas }}</td>
+                                <td class="text-end pe-4">
+                                    <a href="/gestao/grupos" class="btn btn-link btn-sm text-decoration-none p-0" title="Ver Grupos">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            {% if divisoes|length == 0 %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted fst-italic">Nenhum dado consolidado</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- List Table Section -->
+<div class="card card-custom mb-5">
+    <div class="card-header card-header-custom d-flex justify-content-between align-items-center py-4 px-4">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2"></i>Listagem Estrutural</h5>
+        <div class="search-box">
+            <span class="badge bg-dark px-3 py-2 fw-normal">{{ divisoes|length }} Registros Encontrados</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
         {% if divisoes|length == 0 %}
-        <p class="text-muted text-center">Nenhuma divisão cadastrada</p>
+        <div class="text-center py-5">
+            <i class="bi bi-diagram-2 display-1 text-light mb-3 d-block"></i>
+            <h5 class="text-muted">Nenhuma divisão cadastrada</h5>
+            <p class="text-muted small">Comece definindo a estrutura organizacional acima.</p>
+        </div>
         {% else %}
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nome</th>
-                    <th>Descrição</th>
-                    <th>Criado em</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for d in divisoes %}
-                <tr>
-                    <td data-label="ID">{{ d.id_divisao }}</td>
-                    <td data-label="Nome"><strong>{{ d.nome_divisao }}</strong></td>
-                    <td data-label="Descrição">{{ d.descricao or '-' }}</td>
-                    <td data-label="Criado em">{{ d.created_at.strftime('%d/%m/%Y') if d.created_at else '-' }}</td>
-                    <td data-label="Ações">
-                        <form action="/gestao/divisoes/{{ d.id_divisao }}/excluir" method="POST" style="display:inline;">
-                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Excluir?')">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 border-0">ID</th>
+                        <th class="border-0">Nome da Divisão</th>
+                        <th class="border-0">Descrição</th>
+                        <th class="text-center border-0">Grupos</th>
+                        <th class="border-0">Data Cadastro</th>
+                        <th class="text-end pe-4 border-0">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in divisoes %}
+                    <tr>
+                        <td class="ps-4 text-muted small">#{{ d.id_divisao }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ d.nome_divisao }}</div>
+                        </td>
+                        <td>
+                            <div class="small text-muted text-truncate" style="max-width: 250px;" title="{{ d.descricao }}">
+                                {{ d.descricao or 'Sem descrição' }}
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-soft-info px-3">{{ d.grupos|length }} Grupos</span>
+                        </td>
+                        <td>
+                            <div class="small text-muted">
+                                <i class="bi bi-calendar-check me-1"></i>
+                                {{ d.created_at.strftime('%d/%m/%Y') if d.created_at else '-' }}
+                            </div>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <form action="/gestao/divisoes/{{ d.id_divisao }}/excluir" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-action" onclick="return confirm('Deseja realmente excluir esta divisão?')" title="Excluir">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% endif %}
     </div>
 </div>

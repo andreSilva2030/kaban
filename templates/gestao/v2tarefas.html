@@ -1,0 +1,312 @@
+{% extends "gestao/base.html" %}
+
+{% block title %}Nova Tarefa - Realize seu Checkpoint{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+        color: white;
+        padding: 2rem 1.5rem;
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        z-index: 0;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        height: 100%;
+        transition: transform 0.2s ease;
+    }
+
+    .card-header-custom {
+        background: transparent;
+        border-bottom: 1px solid #eee;
+        padding: 1rem 1.25rem;
+    }
+
+    .form-label-custom {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 0.25rem;
+    }
+
+    .checkbox-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        background: #f9fafb;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .checkbox-grid .form-check {
+        margin: 0;
+        padding: 0.3rem 0.5rem;
+        border-radius: 0.25rem;
+        transition: background-color 0.15s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .checkbox-grid .form-check-label {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #374151;
+        cursor: pointer;
+    }
+
+    .checkbox-grid .form-check-input {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+    }
+
+    .checkbox-grid .form-check:hover {
+        background-color: #eef2ff;
+    }
+
+    .checkbox-grid .form-check-input:checked + .form-check-label {
+        color: #4338ca;
+        font-weight: 600;
+    }
+
+    .count-badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h3 fw-bold mb-2">Realize seu Checkpoint</h1>
+                <p class="small opacity-75 mb-0">Cadastre novas tarefas e checkpoints para acompanhamento das operações.</p>
+            </div>
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-clipboard-check display-3 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-custom">
+    <div class="card-header card-header-custom">
+        <h5 class="mb-0 fw-bold fs-6">
+            <i class="bi bi-plus-circle-fill me-2 text-primary"></i>Nova Tarefa
+        </h5>
+    </div>
+    <div class="card-body p-4">
+        <form action="/tarefa/criar" method="POST" id="formTarefa">
+            <input type="hidden" name="id_grupo" id="id_grupo_hidden">
+            <input type="hidden" name="id_loja" id="id_loja_hidden">
+            <input type="hidden" name="id_atividades" id="id_atividades_hidden">
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <label class="form-label-custom">Título da Tarefa</label>
+                    <input type="text" class="form-control form-control-lg fs-6" name="titulo_checkpoint"
+                        placeholder="Ex: Conferência de Estoque" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label-custom">Início</label>
+                    <input type="datetime-local" class="form-control" name="data_inicio">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label-custom">Fim</label>
+                    <input type="datetime-local" class="form-control" name="data_fim">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label-custom">Atividade <span class="text-muted fw-normal">(selecione)</span></label>
+                    <div id="atividadesGrid" class="checkbox-grid justify-content-start">
+                    </div>
+                    <div class="mt-2 text-center">
+                        <span class="badge bg-warning count-badge">
+                            <span id="countAtividades">0</span> selecionadas
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label-custom">Grupo de Trabalho <span class="text-muted fw-normal">(selecione)</span></label>
+                    <div id="gruposGrid" class="checkbox-grid justify-content-start">
+                    </div>
+                    <div class="mt-2 text-center">
+                        <span class="badge bg-primary count-badge">
+                            <span id="countGrupos">0</span> selecionados
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label-custom">Loja / Unidade <span class="text-muted fw-normal">(selecione)</span></label>
+                    <div id="lojasGrid" class="checkbox-grid justify-content-start">
+                    </div>
+                    <div class="mt-2 text-center">
+                        <span class="badge bg-success count-badge">
+                            <span id="countLojas">0</span> selecionadas
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label-custom">Detalhes / Observações</label>
+                    <textarea class="form-control" name="detalhes" rows="3"
+                        placeholder="Informações adicionais sobre a tarefa..."></textarea>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
+                        <i class="bi bi-plus-lg me-2"></i>Agendar Tarefa
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const gruposData = {{ grupos_json | safe }};
+    const lojasData = {{ lojas_json | safe }};
+    const atividadesData = {{ atividades_json | safe }};
+
+    function renderGruposGrid() {
+        const container = document.getElementById('gruposGrid');
+        container.innerHTML = '';
+
+        gruposData.forEach(g => {
+            let label = g.nome_grupo;
+            if (g.responsavel_nome) {
+                label += ` <span class="text-muted">(${g.responsavel_nome})</span>`;
+            } else if (g.data_inicio || g.data_fim) {
+                const dIni = g.data_inicio ? g.data_inicio.split('-').reverse().slice(0, 2).join('/') : '?';
+                const dFim = g.data_fim ? g.data_fim.split('-').reverse().slice(0, 2).join('/') : '?';
+                label += ` <span class="text-muted">(${dIni} - ${dFim})</span>`;
+            }
+
+            const div = document.createElement('div');
+            div.className = 'form-check';
+            div.innerHTML = `
+                <input class="form-check-input grupo-checkbox" type="checkbox" id="grupo_${g.id_grupo}" value="${g.id_grupo}">
+                <label class="form-check-label" for="grupo_${g.id_grupo}">${label}</label>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.grupo-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateGruposCount);
+        });
+    }
+
+    function renderLojasGrid() {
+        const container = document.getElementById('lojasGrid');
+        container.innerHTML = '';
+
+        lojasData.forEach(l => {
+            let label = l.nome_loja;
+            if (l.grupo_nome) {
+                label += ` (${l.grupo_nome})`;
+            }
+
+            const div = document.createElement('div');
+            div.className = 'form-check';
+            div.innerHTML = `
+                <input class="form-check-input loja-checkbox" type="checkbox" id="loja_${l.id_loja}" value="${l.id_loja}" data-index="loja">
+                <label class="form-check-label" for="loja_${l.id_loja}">${label}</label>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.loja-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateLojasCount);
+        });
+    }
+
+    function renderAtividadesGrid() {
+        const container = document.getElementById('atividadesGrid');
+        container.innerHTML = '';
+
+        atividadesData.forEach(a => {
+            const div = document.createElement('div');
+            div.className = 'form-check';
+            div.innerHTML = `
+                <input class="form-check-input atividade-checkbox" type="checkbox" id="atividade_${a.id_atividade}" value="${a.id_atividade}">
+                <label class="form-check-label" for="atividade_${a.id_atividade}">${a.titulo_atividade}</label>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.atividade-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateAtividadesCount);
+        });
+    }
+
+    function updateGruposCount() {
+        const checked = document.querySelectorAll('.grupo-checkbox:checked').length;
+        document.getElementById('countGrupos').textContent = checked;
+    }
+
+    function updateLojasCount() {
+        const checked = document.querySelectorAll('.loja-checkbox:checked').length;
+        document.getElementById('countLojas').textContent = checked;
+    }
+
+    function updateAtividadesCount() {
+        const checked = document.querySelectorAll('.atividade-checkbox:checked').length;
+        document.getElementById('countAtividades').textContent = checked;
+    }
+
+    document.getElementById('formTarefa').addEventListener('submit', function(e) {
+        const primeiroGrupo = document.querySelector('.grupo-checkbox:checked');
+        const primeiraLoja = document.querySelector('.loja-checkbox:checked');
+        const checkedAtividades = document.querySelectorAll('.atividade-checkbox:checked');
+
+        document.getElementById('id_grupo_hidden').value = primeiroGrupo ? primeiroGrupo.value : '';
+        document.getElementById('id_loja_hidden').value = primeiraLoja ? primeiraLoja.value : '';
+
+        const valoresAtividades = Array.from(checkedAtividades).map(cb => cb.value);
+        document.getElementById('id_atividades_hidden').value = JSON.stringify(valoresAtividades);
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        renderGruposGrid();
+        renderLojasGrid();
+        renderAtividadesGrid();
+    });
+</script>
+{% endblock %}

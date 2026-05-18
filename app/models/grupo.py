@@ -1,5 +1,6 @@
 from datetime import datetime
 from app.extensions import db
+from app.models.loja_grupo import loja_grupo
 
 
 class GrupoTrabalho(db.Model):
@@ -15,7 +16,21 @@ class GrupoTrabalho(db.Model):
     ativo = db.Column(db.Integer, default=1)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    divisao = db.relationship('DivisaoBandeira', foreign_keys=[id_divisao])
+    divisao = db.relationship('DivisaoBandeira', back_populates='grupos', foreign_keys=[id_divisao])
+    responsavel = db.relationship('Responsavel', foreign_keys=[id_responsavel])
+    lojas = db.relationship('Loja', secondary=loja_grupo, back_populates='grupos')
+
+    @property
+    def lojas_count(self):
+        return len(self.lojas)
+
+    @property
+    def divisao_nome(self):
+        return self.divisao.nome_divisao if self.divisao else None
+
+    @property
+    def responsavel_nome(self):
+        return self.responsavel.nome if self.responsavel else None
 
     def to_dict(self):
         return {

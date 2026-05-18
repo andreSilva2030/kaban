@@ -1,71 +1,298 @@
 {% extends "gestao/base.html" %}
-{% block title %}Responsáveis{% endblock %}
-{% block content %}
-<h4 class="mb-4">Responsáveis</h4>
 
-<div class="card mb-4">
-    <div class="card-header">
-        <h5 class="mb-0">Novo Responsável</h5>
-    </div>
-    <div class="card-body">
-        <form action="/gestao/responsaveis/criar" method="POST" class="row g-3">
-            <div class="col-md-3">
-                <input type="text" class="form-control" name="nome" placeholder="Nome" required>
+{% block title %}Responsáveis{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        height: 100%;
+        transition: transform 0.2s ease;
+    }
+    .card-custom:hover {
+        transform: translateY(-5px);
+    }
+    
+    .card-header-custom {
+        background: transparent;
+        border-bottom: 1px solid #eee;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .table-consolidado th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        border-top: none;
+    }
+    
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+    
+    .badge-soft-primary { background-color: #e0e7ff; color: #4338ca; }
+    .badge-soft-info { background-color: #e0f2fe; color: #0369a1; }
+    
+    .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        background-color: #f1f5f9;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold mb-2">Responsáveis & Lideranças</h1>
+                <p class="lead opacity-75 mb-0">Gerencie os perfis dos responsáveis, atribua cargos e acompanhe a distribuição de liderança em seus grupos de trabalho.</p>
             </div>
-            <div class="col-md-3">
-                <input type="email" class="form-control" name="email" placeholder="Email">
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-person-badge display-3 opacity-50"></i>
             </div>
-            <div class="col-md-3">
-                <input type="text" class="form-control" name="cargo" placeholder="Cargo">
-            </div>
-            <div class="col-md-3">
-                <button type="submit" class="btn btn-primary w-100">Criar</button>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body">
+<div class="row g-4 mb-5">
+    <!-- Form Section -->
+    <div class="col-lg-5">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-person-plus-fill me-2 text-primary"></i>Novo Responsável</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/gestao/responsaveis/criar" method="POST" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-custom">Nome Completo</label>
+                        <input type="text" class="form-control form-control-lg fs-6" name="nome" placeholder="Ex: João Silva" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Email</label>
+                        <input type="email" class="form-control" name="email" placeholder="email@empresa.com.br">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Cargo / Função</label>
+                        <input type="text" class="form-control" name="cargo" placeholder="Ex: Gerente de Operações">
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
+                            <i class="bi bi-person-check me-2"></i>Cadastrar Responsável
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consolidated Table Section -->
+    <div class="col-lg-7">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-briefcase-fill me-2 text-success"></i>Resumo por Cargo</h5>
+                <span class="badge rounded-pill bg-light text-dark px-3">{{ responsaveis|length }} Total</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-consolidado mb-0 align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Cargo</th>
+                                <th class="text-center">Quantidade</th>
+                                <th class="text-end pe-4">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set cargos = [] %}
+                            {% for r in responsaveis %}
+                                {% if r.cargo and r.cargo not in cargos %}
+                                    {% set _ = cargos.append(r.cargo) %}
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% for cargo in cargos %}
+                                {% set count = [] %}
+                                {% for r in responsaveis if r.cargo == cargo %}
+                                    {% set _ = count.append(1) %}
+                                {% endfor %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">{{ cargo }}</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge badge-soft-primary rounded-pill px-3">{{ count|length }}</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button class="btn btn-link btn-sm text-decoration-none p-0" title="Ver todos">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            
+                            {% set ns_sem = namespace(count=0) %}
+                            {% for r in responsaveis if not r.cargo %}
+                                {% set ns_sem.count = ns_sem.count + 1 %}
+                            {% endfor %}
+                            
+                            {% if ns_sem.count > 0 %}
+                            <tr class="table-light">
+                                <td class="ps-4">
+                                    <div class="fst-italic text-muted">Cargo não definido</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">{{ ns_sem.count }}</span>
+                                </td>
+                                <td class="text-end pe-4">-</td>
+                            </tr>
+                            {% endif %}
+
+                            {% if responsaveis|length == 0 %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">Nenhum dado para exibir</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- List Table Section -->
+<div class="card card-custom mb-5">
+    <div class="card-header card-header-custom d-flex justify-content-between align-items-center py-4 px-4">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2"></i>Listagem de Profissionais</h5>
+        <div class="search-box">
+            <span class="badge bg-dark px-3 py-2 fw-normal">{{ responsaveis|length }} Registros</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
         {% if responsaveis|length == 0 %}
-        <p class="text-muted text-center">Nenhum responsável cadastrado</p>
+        <div class="text-center py-5">
+            <i class="bi bi-people display-1 text-light mb-3 d-block"></i>
+            <h5 class="text-muted">Nenhum responsável cadastrado</h5>
+            <p class="text-muted small">Adicione o primeiro líder da equipe usando o formulário acima.</p>
+        </div>
         {% else %}
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nome</th>
-                    <th>Email</th>
-                    <th>Cargo</th>
-                    <th>Status</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for r in responsaveis %}
-                <tr>
-                    <td data-label="ID">{{ r.id_responsavel }}</td>
-                    <td data-label="Nome"><strong>{{ r.nome }}</strong></td>
-                    <td data-label="Email">{{ r.email or '-' }}</td>
-                    <td data-label="Cargo">{{ r.cargo or '-' }}</td>
-                    <td data-label="Status">
-                        {% if r.ativo %}
-                        <span class="badge bg-success">Ativo</span>
-                        {% else %}
-                        <span class="badge bg-secondary">Inativo</span>
-                        {% endif %}
-                    </td>
-                    <td data-label="Ações">
-                        <form action="/gestao/responsaveis/{{ r.id_responsavel }}/excluir" method="POST" style="display:inline;">
-                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Excluir?')">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 border-0">ID</th>
+                        <th class="border-0">Perfil</th>
+                        <th class="border-0">Contato</th>
+                        <th class="border-0">Cargo</th>
+                        <th class="border-0">Status</th>
+                        <th class="text-end pe-4 border-0">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in responsaveis %}
+                    <tr>
+                        <td class="ps-4 text-muted small">#{{ r.id_responsavel }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-placeholder me-3">
+                                    {{ r.nome[:1].upper() }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ r.nome }}</div>
+                                    <div class="small text-muted">Desde: --/--/----</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small">
+                                <i class="bi bi-envelope me-1 text-muted"></i>
+                                {{ r.email or 'S/ email' }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if r.cargo %}
+                            <span class="badge badge-soft-info border border-info-subtle px-2">
+                                {{ r.cargo }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted small">Não definido</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.ativo %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Ativo</span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <form action="/gestao/responsaveis/{{ r.id_responsavel }}/excluir" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-action" onclick="return confirm('Deseja realmente excluir este responsável?')" title="Excluir">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% endif %}
     </div>
 </div>

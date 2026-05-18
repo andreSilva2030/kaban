@@ -1,5 +1,6 @@
 from app.extensions import db
 from app.models.loja import Loja
+from app.models.grupo import GrupoTrabalho
 
 
 class LojaController:
@@ -18,7 +19,6 @@ class LojaController:
     @staticmethod
     def criar(data):
         loja = Loja(
-            id_grupo=data.get('id_grupo'),
             nome_loja=data.get('nome_loja'),
             cnpj=data.get('cnpj'),
             endereco=data.get('endereco'),
@@ -28,6 +28,14 @@ class LojaController:
             qtd_pessoas=data.get('qtd_pessoas', 0),
             qtd_sku=data.get('qtd_sku', 0)
         )
+        
+        id_grupos = data.get('id_grupos', [])
+        if id_grupos:
+            for gid in id_grupos:
+                grupo = GrupoTrabalho.query.get(gid)
+                if grupo:
+                    loja.grupos.append(grupo)
+
         db.session.add(loja)
         db.session.commit()
         return loja
@@ -37,8 +45,14 @@ class LojaController:
         loja = Loja.query.get(id_loja)
         if not loja:
             return None
-        if 'id_grupo' in data:
-            loja.id_grupo = data['id_grupo']
+        if 'id_grupos' in data:
+            id_grupos = data['id_grupos']
+            loja.grupos = []
+            if id_grupos:
+                for gid in id_grupos:
+                    grupo = GrupoTrabalho.query.get(gid)
+                    if grupo:
+                        loja.grupos.append(grupo)
         if 'nome_loja' in data:
             loja.nome_loja = data['nome_loja']
         if 'cnpj' in data:

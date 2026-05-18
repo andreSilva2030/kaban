@@ -10,10 +10,11 @@
         padding: 3rem 2rem;
         border-radius: 1rem;
         margin-bottom: 2rem;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         position: relative;
         overflow: hidden;
     }
+
     .hero-section::after {
         content: '';
         position: absolute;
@@ -25,25 +26,30 @@
         border-radius: 50%;
         z-index: 0;
     }
-    .hero-content { position: relative; z-index: 1; }
-    
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
     .card-custom {
         border: none;
         border-radius: 1rem;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         height: 100%;
         transition: transform 0.2s ease;
     }
+
     .card-custom:hover {
         transform: translateY(-5px);
     }
-    
+
     .card-header-custom {
         background: transparent;
         border-bottom: 1px solid #eee;
         padding: 1.25rem 1.5rem;
     }
-    
+
     .table-consolidado th {
         font-size: 0.75rem;
         text-transform: uppercase;
@@ -51,7 +57,7 @@
         color: #6c757d;
         border-top: none;
     }
-    
+
     .btn-action {
         width: 32px;
         height: 32px;
@@ -62,11 +68,22 @@
         border-radius: 8px;
         transition: all 0.2s;
     }
-    
-    .badge-soft-primary { background-color: #e0e7ff; color: #4338ca; }
-    .badge-soft-success { background-color: #dcfce7; color: #15803d; }
-    .badge-soft-info { background-color: #e0f2fe; color: #0369a1; }
-    
+
+    .badge-soft-primary {
+        background-color: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .badge-soft-success {
+        background-color: #dcfce7;
+        color: #15803d;
+    }
+
+    .badge-soft-info {
+        background-color: #e0f2fe;
+        color: #0369a1;
+    }
+
     .form-label-custom {
         font-size: 0.75rem;
         font-weight: 700;
@@ -84,7 +101,8 @@
         <div class="row align-items-center">
             <div class="col-md-8">
                 <h1 class="display-5 fw-bold mb-2">Unidades & Lojas</h1>
-                <p class="lead opacity-75 mb-0">Gerencie as unidades operacionais, organize-as por grupos e acompanhe o quadro de colaboradores.</p>
+                <p class="lead opacity-75 mb-0">Gerencie as unidades operacionais, organize-as por grupos e acompanhe o
+                    quadro de colaboradores.</p>
             </div>
             <div class="col-md-4 text-end d-none d-md-block">
                 <i class="bi bi-shop display-3 opacity-50"></i>
@@ -104,7 +122,8 @@
                 <form action="/gestao/lojas/criar" method="POST" class="row g-3">
                     <div class="col-12">
                         <label class="form-label-custom">Nome da Loja</label>
-                        <input type="text" class="form-control form-control-lg fs-6" name="nome_loja" placeholder="Ex: Loja Centro" required>
+                        <input type="text" class="form-control form-control-lg fs-6" name="nome_loja"
+                            placeholder="Ex: Loja Centro" required>
                     </div>
 
                     <div class="col-md-6">
@@ -112,14 +131,30 @@
                         <input type="text" class="form-control" name="cnpj" placeholder="00.000.000/0000-00">
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label-custom">Grupo de Trabalho</label>
-                        <select class="form-select" name="id_grupo">
-                            <option value="">Sem grupo</option>
-                            {% for g in grupos %}
-                            <option value="{{ g.id_grupo }}">{{ g.nome_grupo }}</option>
+                    <div class="col-12">
+                        <label class="form-label-custom">Filtrar Grupos por Divisão</label>
+                        <select class="form-select border-0 bg-light mb-2" id="filtro-divisao-form"
+                            onchange="filtrarGruposPorDivisao()">
+                            <option value="">Todas as Divisões</option>
+                            {% for d in divisoes %}
+                            <option value="{{ d.id_divisao }}">{{ d.nome_divisao }}</option>
                             {% endfor %}
                         </select>
+                        <label class="form-label-custom">Grupos de Trabalho</label>
+                        <div class="border rounded p-3 bg-light" style="max-height: 150px; overflow-y: auto;">
+                            {% for g in grupos %}
+                            <div class="form-check mb-2 grupo-item" data-divisao="{{ g.id_divisao or '' }}">
+                                <input class="form-check-input" type="checkbox" name="id_grupos"
+                                    value="{{ g.id_grupo }}" id="grupo_{{ g.id_grupo }}">
+                                <label class="form-check-label small fw-bold" for="grupo_{{ g.id_grupo }}">
+                                    {{ g.nome_grupo }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                            {% if not grupos %}
+                            <span class="text-muted small">Nenhum grupo cadastrado</span>
+                            {% endif %}
+                        </div>
                     </div>
 
                     <div class="col-12">
@@ -157,162 +192,248 @@
         </div>
     </div>
 
-    <!-- Consolidated Table Section -->
+    <!-- List Table Section (Moved from below) -->
     <div class="col-lg-7">
         <div class="card card-custom">
             <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-layers-fill me-2 text-success"></i>Consolidado por Grupo</h5>
-                <span class="badge rounded-pill bg-light text-dark px-3">{{ grupos|length }} Grupos</span>
+                <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2 text-success"></i>Unidades Cadastradas</h5>
+                <span class="badge rounded-pill bg-dark text-white px-3">{{ lojas|length }} Lojas</span>
             </div>
             <div class="card-body p-0">
+                {% if lojas|length == 0 %}
+                <div class="text-center py-5">
+                    <i class="bi bi-database-exclamation display-1 text-light mb-3 d-block"></i>
+                    <h5 class="text-muted">Nenhum dado encontrado</h5>
+                </div>
+                {% else %}
                 <div class="table-responsive">
-                    <table class="table table-hover table-consolidado mb-0 align-middle">
+                    <table class="table table-hover align-middle mb-0">
                         <thead class="bg-light">
                             <tr>
-                                <th class="ps-4">Grupo de Trabalho</th>
-                                <th class="text-center">Unidades</th>
-                                <th class="text-center">Pessoas</th>
-                                <th class="text-center">SKUs</th>
-                                <th class="text-end pe-4">Ações</th>
+                                <th class="ps-4 border-0" style="font-size: 0.7rem;">UNIDADE</th>
+                                <th class="text-center border-0" style="font-size: 0.7rem;">LOCAL</th>
+                                <th class="text-center border-0" style="font-size: 0.7rem;">DADOS</th>
+                                <th class="text-center border-0" style="font-size: 0.7rem;">ADERÊNCIA</th>
+                                <th class="text-center border-0" style="font-size: 0.7rem;">PRORGRESSO</th>
+                                <th class="text-center border-0" style="font-size: 0.7rem;">AÇÕES</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for g in grupos %}
-                            {% set ns = namespace(count=0, pessoas=0, sku=0) %}
-                            {% for l in lojas if l.id_grupo == g.id_grupo %}
-                                {% set ns.count = ns.count + 1 %}
-                                {% set ns.pessoas = ns.pessoas + (l.qtd_pessoas or 0) %}
-                                {% set ns.sku = ns.sku + (l.qtd_sku or 0) %}
-                            {% endfor %}
+                            {% for l in lojas %}
                             <tr>
                                 <td class="ps-4">
-                                    <div class="fw-bold text-dark">{{ g.nome_grupo }}</div>
-                                    <div class="small text-muted">ID: {{ g.id_grupo }}</div>
+                                    <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ l.nome_loja }}</div>
+                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                        {% for g in l.grupos %}
+                                        <span class="badge badge-soft-info" style="font-size: 0.65rem;">{{ g.nome_grupo
+                                            }}</span>
+                                        {% endfor %}
+                                    </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge badge-soft-primary rounded-pill px-3">{{ ns.count }}</span>
+                                    <span class="text-primary fs-5" style="cursor: help;" data-bs-toggle="tooltip"
+                                        data-bs-placement="top" data-bs-html="true"
+                                        title="<strong>Endereço:</strong><br>{{ l.endereco or '-' }}<br>{{ l.cidade or '-' }} - {{ l.estado or '-' }}">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                    </span>
                                 </td>
-                                <td class="text-center fw-bold">{{ ns.pessoas }}</td>
-                                <td class="text-center fw-bold">{{ ns.sku }}</td>
+                                <td class="text-center">
+                                    <div class="small fw-bold text-dark">{{ l.qtd_pessoas or 0 }} <span
+                                            class="text-muted fw-normal">Colab.</span></div>
+                                    <div class="small fw-bold text-dark">{{ l.qtd_sku or 0 }} <span
+                                            class="text-muted fw-normal">SKUs</span></div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="small fw-bold">{{ l.aderencia_count }}/{{ l.total_atividades}}</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center justify-content-center flex-column">
+                                        <div class="small fw-bold text-dark">{{ l.percentual_aderencia }}%</div>
+                                        <div class="progress progress-sm w-100 mt-1" style="max-width: 80px;">
+                                            <div class="progress-bar {% if l.percentual_aderencia == 100 %}bg-success{% else %}bg-info{% endif %}"
+                                                role="progressbar" style="width: {{ l.percentual_aderencia }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
                                 <td class="text-end pe-4">
-                                    <a href="/gestao/grupos" class="btn btn-link btn-sm text-decoration-none p-0">
-                                        <i class="bi bi-arrow-right-circle"></i>
-                                    </a>
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-info"
+                                            title="Visualizar" onclick="visualizarLoja({{ l.id_loja }})">
+                                            <i class="bi bi-eye-fill fs-5"></i>
+                                        </button>
+                                        <a href="/gestao/lojas/{{ l.id_loja }}/editar"
+                                            class="btn btn-link btn-sm p-0 text-warning" title="Editar">
+                                            <i class="bi bi-pencil-square fs-5"></i>
+                                        </a>
+                                        <form action="/gestao/lojas/{{ l.id_loja }}/excluir" method="POST"
+                                            class="d-inline">
+                                            <button type="submit" class="btn btn-link btn-sm p-0 text-danger"
+                                                onclick="return confirm('Deseja realmente excluir esta unidade?')"
+                                                title="Excluir">
+                                                <i class="bi bi-trash3-fill fs-5"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
-                            
-                            <!-- Lojas sem grupo -->
-                            {% set ns_sem = namespace(count=0, pessoas=0, sku=0) %}
-                            {% for l in lojas if not l.id_grupo %}
-                                {% set ns_sem.count = ns_sem.count + 1 %}
-                                {% set ns_sem.pessoas = ns_sem.pessoas + (l.qtd_pessoas or 0) %}
-                                {% set ns_sem.sku = ns_sem.sku + (l.qtd_sku or 0) %}
-                            {% endfor %}
-                            
-                            {% if ns_sem.count > 0 %}
-                            <tr class="table-light">
-                                <td class="ps-4">
-                                    <div class="fst-italic text-muted">Sem Grupo Vinculado</div>
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">{{ ns_sem.count }}</span>
-                                </td>
-                                <td class="text-center text-muted">{{ ns_sem.pessoas }}</td>
-                                <td class="text-center text-muted">{{ ns_sem.sku }}</td>
-                                <td class="text-end pe-4">-</td>
-                            </tr>
-                            {% endif %}
                         </tbody>
                     </table>
                 </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Modal de Visualização Detalhada -->
+<div class="modal fade" id="modalVerLoja" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-shop me-2"></i>Detalhes da Unidade</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" id="conteudoVerLoja">
+                <!-- Conteúdo preenchido via JS -->
             </div>
         </div>
     </div>
 </div>
 
-<!-- List Table Section -->
-<div class="card card-custom mb-5">
-    <div class="card-header card-header-custom d-flex justify-content-between align-items-center py-4 px-4">
-        <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2"></i>Listagem Geral de Lojas</h5>
-        <div class="search-box">
-            <span class="badge bg-dark px-3 py-2 fw-normal">{{ lojas|length }} Registros Cadastrados</span>
-        </div>
-    </div>
-    <div class="card-body p-0">
-        {% if lojas|length == 0 %}
-        <div class="text-center py-5">
-            <i class="bi bi-database-exclamation display-1 text-light mb-3 d-block"></i>
-            <h5 class="text-muted">Nenhum dado encontrado</h5>
-            <p class="text-muted small">Comece cadastrando uma nova unidade no formulário acima.</p>
-        </div>
-        {% else %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th class="ps-4 border-0">ID</th>
-                        <th class="border-0">Unidade</th>
-                        <th class="border-0">Grupo</th>
-                        <th class="border-0">Localização</th>
-                        <th class="text-center border-0">Pessoas</th>
-                        <th class="text-center border-0">SKUs</th>
-                        <th class="border-0">Status</th>
-                        <th class="text-end pe-4 border-0">Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for l in lojas %}
-                    <tr>
-                        <td class="ps-4 text-muted small">#{{ l.id_loja }}</td>
-                        <td>
-                            <div class="fw-bold text-dark">{{ l.nome_loja }}</div>
-                            <div class="small text-muted">{{ l.cnpj or 'S/ CNPJ' }}</div>
-                        </td>
-                        <td>
-                            {% if l.grupo %}
-                            <span class="badge badge-soft-info border border-info-subtle px-2">
-                                {{ l.grupo.nome_grupo }}
-                            </span>
-                            {% else %}
-                            <span class="text-muted small">Nenhum</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="small text-truncate" style="max-width: 200px;" title="{{ l.endereco }}">{{ l.endereco or '-' }}</div>
-                            <div class="small text-muted">{{ l.cidade or '-' }} - {{ l.estado or '-' }}</div>
-                        </td>
-                        <td class="text-center">
-                            <span class="fw-bold">{{ l.qtd_pessoas or 0 }}</span>
-                        </td>
-                        <td class="text-center">
-                            <span class="fw-bold">{{ l.qtd_sku or 0 }}</span>
-                        </td>
-                        <td>
-                            {% if l.ativa %}
-                            <span class="badge bg-success-subtle text-success border border-success-subtle">Ativa</span>
-                            {% else %}
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inativa</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-end pe-4">
-                            <div class="d-flex justify-content-end gap-2">
-                                <a href="/gestao/lojas/{{ l.id_loja }}/editar" class="btn btn-outline-warning btn-action" title="Editar">
-                                    <i class="bi bi-pencil-fill"></i>
-                                </a>
-                                <form action="/gestao/lojas/{{ l.id_loja }}/excluir" method="POST" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-danger btn-action" onclick="return confirm('Deseja realmente excluir esta unidade?')" title="Excluir">
-                                        <i class="bi bi-trash3-fill"></i>
-                                    </button>
-                                </form>
+<script>
+    const lojasData = {{ lojas_json | safe }};
+
+    function filtrarGruposPorDivisao() {
+        const divisaoId = document.getElementById('filtro-divisao-form').value;
+        const grupos = document.querySelectorAll('.grupo-item');
+
+        grupos.forEach(g => {
+            if (!divisaoId || g.dataset.divisao == divisaoId) {
+                g.style.display = '';
+            } else {
+                g.style.display = 'none';
+            }
+        });
+    }
+
+    function visualizarLoja(id) {
+        const loja = lojasData[id];
+        if (!loja) return;
+
+        const modal = new bootstrap.Modal(document.getElementById('modalVerLoja'));
+        const container = document.getElementById('conteudoVerLoja');
+
+        let gruposHtml = '';
+        if (loja.grupos && loja.grupos.length > 0) {
+            loja.grupos.forEach(g => {
+                gruposHtml += `
+                    <div class="card mb-3 border-0 bg-light shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-diagram-3-fill me-2"></i>${g.nome_grupo}</h6>
+                                <span class="badge ${g.ativo ? 'bg-success' : 'bg-secondary'} rounded-pill">
+                                    ${g.ativo ? 'Ativo' : 'Inativo'}
+                                </span>
                             </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% endif %}
-    </div>
-</div>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <div class="small text-muted"><i class="bi bi-person-badge me-1"></i>Responsável:</div>
+                                    <div class="fw-bold small">${g.responsavel_nome || 'N/D'}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="small text-muted"><i class="bi bi-tag me-1"></i>Divisão:</div>
+                                    <div class="fw-bold small">${g.divisao_nome || 'N/D'}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="small text-muted"><i class="bi bi-calendar-event me-1"></i>Período:</div>
+                                    <div class="fw-bold small">${g.data_inicio || '-'} até ${g.data_fim || '-'}</div>
+                                </div>
+                            </div>
+                            ${g.descricao ? `
+                                <div class="mt-2 pt-2 border-top">
+                                    <div class="small text-muted mb-1">Descrição do Grupo:</div>
+                                    <div class="small text-dark">${g.descricao}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            gruposHtml = '<div class="alert alert-light text-center small">Esta unidade não está vinculada a nenhum grupo.</div>';
+        }
+
+        container.innerHTML = `
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3 border-bottom pb-2">Dados Cadastrais</h6>
+                    <div class="mb-3">
+                        <div class="small text-muted">Nome da Unidade:</div>
+                        <div class="h5 fw-bold text-dark">${loja.nome_loja}</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="small text-muted">CNPJ:</div>
+                        <div class="fw-bold text-dark">${loja.cnpj}</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="small text-muted">Localização:</div>
+                        <div class="fw-bold text-dark">${loja.endereco}</div>
+                        <div class="small text-muted">${loja.cidade} - ${loja.estado}</div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded text-center">
+                                <div class="small text-muted">Colaboradores</div>
+                                <div class="h5 mb-0 fw-bold">${loja.qtd_pessoas}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded text-center">
+                                <div class="small text-muted">SKUs</div>
+                                <div class="h5 mb-0 fw-bold">${loja.qtd_sku}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3 border-bottom pb-2">Indicadores & Grupos</h6>
+                    
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold">Aderência Operacional</span>
+                                <span class="badge bg-primary">${loja.aderencia}%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: ${loja.aderencia}%"></div>
+                            </div>
+                            <div class="text-center mt-2 small text-muted">
+                                ${loja.aderencia_count} de ${loja.total_atividades} atividades concluídas
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-uppercase text-muted small mb-2">Grupos Vinculados</h6>
+                    ${gruposHtml}
+                </div>
+            </div>
+        `;
+
+        modal.show();
+    }
+
+    // Inicializa todos os tooltips do Bootstrap
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    });
+</script>
 {% endblock %}

@@ -1,5 +1,5 @@
 from app.extensions import db
-from app.models.checkpoint_tarefa import CheckpointTarefa
+from app.models.checkpoint_tarefa import CheckpointTarefa, CheckpointTarefaAtividade
 
 
 class CheckpointTarefaController:
@@ -15,7 +15,7 @@ class CheckpointTarefaController:
     def criar(data):
         checkpoint = CheckpointTarefa(
             id_loja=data.get('id_loja') if data.get('id_loja') else None,
-            id_atividade=data.get('id_atividade') if data.get('id_atividade') else None,
+            id_grupo=data.get('id_grupo') if data.get('id_grupo') else None,
             titulo_checkpoint=data.get('titulo_checkpoint'),
             detalhes=data.get('detalhes'),
             data_inicio=data.get('data_inicio'),
@@ -23,6 +23,21 @@ class CheckpointTarefaController:
             status=data.get('status', 0)
         )
         db.session.add(checkpoint)
+        db.session.flush()
+
+        atividades = data.get('id_atividades', [])
+        if isinstance(atividades, str):
+            atividades = [atividades]
+
+        for id_atividade in atividades:
+            if id_atividade:
+                ca = CheckpointTarefaAtividade(
+                    id_checkpoint_tarefa=checkpoint.id_checkpoint_tarefa,
+                    id_atividade=int(id_atividade),
+                    status=0
+                )
+                db.session.add(ca)
+
         db.session.commit()
         return checkpoint
 
@@ -44,8 +59,26 @@ class CheckpointTarefaController:
             checkpoint.status = data['status']
         if 'id_loja' in data:
             checkpoint.id_loja = data['id_loja'] if data['id_loja'] else None
-        if 'id_atividade' in data:
-            checkpoint.id_atividade = data['id_atividade'] if data['id_atividade'] else None
+        if 'id_grupo' in data:
+            checkpoint.id_grupo = data['id_grupo'] if data['id_grupo'] else None
+
+        if 'id_atividades' in data:
+            atividades = data.get('id_atividades', [])
+            if isinstance(atividades, str):
+                atividades = [atividades]
+
+            CheckpointTarefaAtividade.query.filter_by(
+                id_checkpoint_tarefa=id_checkpoint_tarefa
+            ).delete()
+
+            for id_atividade in atividades:
+                if id_atividade:
+                    ca = CheckpointTarefaAtividade(
+                        id_checkpoint_tarefa=checkpoint.id_checkpoint_tarefa,
+                        id_atividade=int(id_atividade),
+                        status=0
+                    )
+                    db.session.add(ca)
         
         db.session.commit()
         return checkpoint

@@ -6,20 +6,8 @@ from app.models.loja import Loja
 class GrupoController:
     @staticmethod
     def listar_todos():
-        grupos = GrupoTrabalho.query.all()
-        for g in grupos:
-            g.lojas_count = Loja.query.filter_by(id_grupo=g.id_grupo).count()
-            if g.id_responsavel:
-                from app.models.responsavel import Responsavel
-                g.responsavel_nome = Responsavel.query.get(g.id_responsavel).nome if Responsavel.query.get(g.id_responsavel) else None
-            else:
-                g.responsavel_nome = None
-            if g.id_divisao:
-                from app.models.divisao import DivisaoBandeira
-                g.divisao_nome = DivisaoBandeira.query.get(g.id_divisao).nome_divisao if DivisaoBandeira.query.get(g.id_divisao) else None
-            else:
-                g.divisao_nome = None
-        return grupos
+        from sqlalchemy.orm import joinedload
+        return GrupoTrabalho.query.options(joinedload(GrupoTrabalho.responsavel)).all()
 
     @staticmethod
     def listar_ativos():

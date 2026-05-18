@@ -1,64 +1,424 @@
 {% extends "gestao/base.html" %}
-{% block title %}Atividades{% endblock %}
-{% block content %}
-<h4 class="mb-4">Atividades</h4>
 
-<div class="card mb-4">
-    <div class="card-header">
-        <h5 class="mb-0">Nova Atividade</h5>
-    </div>
-    <div class="card-body">
-        <form action="/gestao/atividades/criar" method="POST" class="row g-3">
-            <div class="col-md-4">
-                <input type="text" class="form-control" name="titulo_atividade" placeholder="Título da atividade" required>
+{% block title %}Atividades & Operações{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        z-index: 0;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        height: 100%;
+        transition: transform 0.2s ease;
+    }
+
+    .card-custom:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-header-custom {
+        background: transparent;
+        border-bottom: 1px solid #eee;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .table-consolidado th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        border-top: none;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .badge-soft-primary {
+        background-color: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .badge-soft-info {
+        background-color: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .badge-soft-purple {
+        background-color: #f5f3ff;
+        color: #7c3aed;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold mb-2">Atividades & Operações</h1>
+                <p class="lead opacity-75 mb-0">Defina os processos operacionais, estabeleça tempos de execução e
+                    organize o catálogo de tarefas para suas unidades.</p>
             </div>
-            <div class="col-md-4">
-                <input type="text" class="form-control" name="descricao" placeholder="Descrição">
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-card-checklist display-3 opacity-50"></i>
             </div>
-            <div class="col-md-2">
-                <input type="number" class="form-control" name="duracao" placeholder="Duração (min)">
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary">Criar Atividade</button>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body">
+<div class="row g-4 mb-5">
+    <!-- Form Section -->
+    <div class="col-lg-5">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle-fill me-2 text-primary"></i>Nova Atividade</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/gestao/atividades/criar" method="POST" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-custom">Título da Atividade</label>
+                        <input type="text" class="form-control form-control-lg fs-6" name="titulo_atividade"
+                            placeholder="Ex: Auditoria de PDV" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Descrição Detalhada</label>
+                        <textarea class="form-control" name="descricao" rows="3"
+                            placeholder="Descreva o passo a passo ou objetivo..."></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-custom">Duração Estimada (min)</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" name="duracao" placeholder="0">
+                            <span class="input-group-text">min</span>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom d-block">Categorias</label>
+                        <div class="d-flex flex-wrap gap-3 mt-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="categoria" value="Apresentação"
+                                    id="catApresentacao">
+                                <label class="form-check-label small fw-bold text-muted" for="catApresentacao">
+                                    Apresentação
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="categoria" value="Treinamento"
+                                    id="catTreinamento">
+                                <label class="form-check-label small fw-bold text-muted" for="catTreinamento">
+                                    Treinamento
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="categoria" value="Deslocamento"
+                                    id="catDeslocamento">
+                                <label class="form-check-label small fw-bold text-muted" for="catDeslocamento">
+                                    Deslocamento
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="categoria" value="Execução"
+                                    id="catExecucao">
+                                <label class="form-check-label small fw-bold text-muted" for="catExecucao">
+                                    Execução
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
+                            <i class="bi bi-save me-2"></i>Salvar Atividade
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+          <!-- Consolidated Table Section -->
+    <div class="col-lg-7">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Resumo por Categoria</h5>
+                <span class="badge rounded-pill bg-light text-dark px-3">{{ consolidado|length }} Categorias</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-consolidado mb-0 align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Categoria</th>
+                                <th class="text-center">Atividades</th>
+                                <th class="text-center">Uso (Tarefas)</th>
+                                <th class="text-end pe-4">Tempo Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in consolidado %}
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="badge badge-soft-primary px-3 py-2" style="font-size: 0.85rem;">
+                                        <i class="bi bi-tag-fill me-1"></i>{{ c.categoria }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-bold text-dark">{{ c.qtd_atividades }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-soft-purple rounded-pill px-3">{{ c.uso_total }}</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <span class="small fw-bold text-dark">
+                                        {% if c.duracao_total >= 60 %}
+                                            {{ c.duracao_total // 60 }}h, {{ c.duracao_total % 60 }}min
+                                        {% else %}
+                                            {{ c.duracao_total }}min
+                                        {% endif %}
+                                    </span>
+                                    <span class="small text-muted ms-1">({{ c.duracao_total }}min)</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            {% if consolidado|length == 0 %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Nenhuma categoria para consolidar</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- List Table Section -->
+<div class="card card-custom mb-5">
+    <div class="card-header card-header-custom d-flex justify-content-between align-items-center py-4 px-4">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2"></i>Catálogo de Operações</h5>
+        <div class="search-box">
+            <span class="badge bg-dark px-3 py-2 fw-normal">{{ atividades|length }} Registros Encontrados</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
         {% if atividades|length == 0 %}
-        <p class="text-muted text-center">Nenhuma atividade cadastrada</p>
+        <div class="text-center py-5">
+            <i class="bi bi-list-stars display-1 text-light mb-3 d-block"></i>
+            <h5 class="text-muted">Catálogo vazio</h5>
+            <p class="text-muted small">Adicione atividades para começar a padronizar seus processos.</p>
+        </div>
         {% else %}
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Título</th>
-                    <th>Descrição</th>
-                    <th>Duração (min)</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for a in atividades %}
-                <tr>
-                    <td data-label="ID">{{ a.id_atividade }}</td>
-                    <td data-label="Título"><strong>{{ a.titulo_atividade }}</strong></td>
-                    <td data-label="Descrição">{{ a.descricao or '-' }}</td>
-                    <td data-label="Duração">{{ a.duracao or '-' }}</td>
-                    <td data-label="Ações">
-                        <form action="/gestao/atividades/{{ a.id_atividade }}/excluir" method="POST" style="display:inline;">
-                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Excluir?')">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 border-0">ID</th>
+                        <th class="border-0">Título da Atividade</th>
+                        <th class="border-0">Descrição</th>
+                        <th class="text-center border-0">Tempo Estimado</th>
+                        <th class="text-center border-0">Categorias</th>
+                        <th class="text-center border-0">Frequência</th>
+                        <th class="text-end pe-4 border-0">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in atividades %}
+                    <tr>
+                        <td class="ps-4 text-muted small">#{{ a.id_atividade }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ a.titulo_atividade }}</div>
+                        </td>
+                        <td>
+                            <div class="small text-muted text-truncate" style="max-width: 250px;"
+                                title="{{ a.descricao }}">
+                                {{ a.descricao or 'Sem descrição detalhada' }}
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-soft-info px-2">
+                                <i class="bi bi-clock-history me-1"></i>{{ a.duracao or '0' }} min
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if a.categoria %}
+                            <div class="d-flex flex-wrap justify-content-center gap-1">
+                                {% for cat in a.categoria.split(', ') %}
+                                <span class="badge badge-soft-primary px-2" style="font-size: 0.7rem;">{{ cat }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="small fw-bold text-dark">{{ a.checkpoint_tarefas|length }} agendamentos</div>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-outline-warning btn-action" 
+                                    title="Editar" 
+                                    onclick='abrirModalEdicao({{ {
+                                        "id_atividade": a.id_atividade,
+                                        "titulo_atividade": a.titulo_atividade,
+                                        "descricao": a.descricao or "",
+                                        "duracao": a.duracao or 0,
+                                        "categoria": a.categoria or ""
+                                    } | tojson | safe }})'>
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <form action="/gestao/atividades/{{ a.id_atividade }}/excluir" method="POST"
+                                    class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-action"
+                                        onclick="return confirm('Deseja realmente excluir esta atividade?')"
+                                        title="Excluir">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Modal de Edição -->
+<div class="modal fade" id="modalEditarAtividade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-warning"></i>Editar Atividade</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formEditarAtividade" method="POST">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label-custom">Título da Atividade</label>
+                            <input type="text" class="form-control" name="titulo_atividade" id="edit_titulo" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label-custom">Descrição Detalhada</label>
+                            <textarea class="form-control" name="descricao" id="edit_descricao" rows="3"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Duração Estimada (min)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" name="duracao" id="edit_duracao">
+                                <span class="input-group-text">min</span>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label-custom d-block">Categorias</label>
+                            <div class="d-flex flex-wrap gap-3 mt-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="categoria" value="Apresentação" id="editCatApresentacao">
+                                    <label class="form-check-label small fw-bold text-muted" for="editCatApresentacao">Apresentação</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="categoria" value="Treinamento" id="editCatTreinamento">
+                                    <label class="form-check-label small fw-bold text-muted" for="editCatTreinamento">Treinamento</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="categoria" value="Deslocamento" id="editCatDeslocamento">
+                                    <label class="form-check-label small fw-bold text-muted" for="editCatDeslocamento">Deslocamento</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="categoria" value="Execução" id="editCatExecucao">
+                                    <label class="form-check-label small fw-bold text-muted" for="editCatExecucao">Execução</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning px-4 fw-bold shadow-sm">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModalEdicao(atividade) {
+        const modal = new bootstrap.Modal(document.getElementById('modalEditarAtividade'));
+        const form = document.getElementById('formEditarAtividade');
+        
+        // Configura a URL de ação
+        form.action = `/gestao/atividades/${atividade.id_atividade}/editar`;
+        
+        // Preenche os campos básicos
+        document.getElementById('edit_titulo').value = atividade.titulo_atividade;
+        document.getElementById('edit_descricao').value = atividade.descricao;
+        document.getElementById('edit_duracao').value = atividade.duracao;
+        
+        // Reseta e preenche os checkboxes de categoria
+        const categorias = atividade.categoria ? atividade.categoria.split(', ') : [];
+        
+        // Limpa todos os checkboxes antes de marcar
+        form.querySelectorAll('input[name="categoria"]').forEach(cb => {
+            cb.checked = categorias.includes(cb.value);
+        });
+        
+        modal.show();
+    }
+</script>
 {% endblock %}

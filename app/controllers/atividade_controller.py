@@ -5,7 +5,7 @@ from app.models.atividade import Atividade
 class AtividadeController:
     @staticmethod
     def listar_todas():
-        return Atividade.query.all()
+        return Atividade.query.order_by(Atividade.id_atividade).all()
 
     @staticmethod
     def buscar_por_id(id_atividade):
@@ -16,7 +16,8 @@ class AtividadeController:
         atividade = Atividade(
             titulo_atividade=data.get('titulo_atividade'),
             descricao=data.get('descricao'),
-            duracao=data.get('duracao')
+            duracao=data.get('duracao'),
+            categoria=data.get('categoria')
         )
         db.session.add(atividade)
         db.session.commit()
@@ -33,6 +34,8 @@ class AtividadeController:
             atividade.descricao = data['descricao']
         if 'duracao' in data:
             atividade.duracao = data['duracao']
+        if 'categoria' in data:
+            atividade.categoria = data['categoria']
         db.session.commit()
         return atividade
 

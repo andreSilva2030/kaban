@@ -1,101 +1,709 @@
 {% extends "gestao/base.html" %}
-{% block title %}Tarefas{% endblock %}
-{% block content %}
+
+{% block title %}Tarefas & Checkpoints{% endblock %}
+
+{% block extra_css %}
 <style>
-.task-item { transition: all 0.2s; cursor: pointer; }
-.task-item:hover { background-color: #f8f9fa; }
-.completed-task { opacity: 0.7; }
+    .hero-section {
+        background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+        color: white;
+        padding: 2rem 1.5rem;
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        z-index: 0;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        height: 100%;
+        transition: transform 0.2s ease;
+    }
+
+    .card-custom:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-header-custom {
+        background: transparent;
+        border-bottom: 1px solid #eee;
+        padding: 1rem 1.25rem;
+    }
+
+    .table-consolidado th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        border-top: none;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .badge-soft-success {
+        background-color: #dcfce7;
+        color: #15803d;
+    }
+
+    .badge-soft-warning {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-soft-primary {
+        background-color: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .progress-sm {
+        height: 6px;
+    }
+
+    .form-label-custom {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 0.25rem;
+    }
+
+    /* Estilo das Abas */
+    .nav-tabs .nav-link {
+        color: #000 !important;
+        background: #f8f9fa !important;
+        border: none !important;
+        border-bottom: 3px solid transparent !important;
+        transition: all 0.3s ease;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #4338ca !important;
+        background: #fff !important;
+        border-bottom: 3px solid #4338ca !important;
+    }
+
+    .nav-tabs .nav-link:hover:not(.active) {
+        color: #4338ca !important;
+        background: #eef2ff !important;
+    }
+
+    /* Estilo Moderno do Calendário */
+    .calendar-container {
+        min-height: 500px;
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .fc {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 0.85rem;
+        border: none !important;
+        min-width: 900px;
+        /* Garante largura mínima para visualização */
+    }
+
+    .calendar-container {
+        overflow-x: auto;
+    }
+
+    /* Toolbar */
+    .fc .fc-toolbar {
+        margin-bottom: 1.5rem !important;
+        padding: 0 0.5rem;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        color: #1e293b;
+        text-transform: capitalize;
+    }
+
+    .fc .fc-button {
+        padding: 6px 12px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border-radius: 8px !important;
+        transition: all 0.2s ease !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .fc .fc-button-primary {
+        background-color: #f1f5f9 !important;
+        border-color: #f1f5f9 !important;
+        color: #475569 !important;
+    }
+
+    .fc .fc-button-primary:hover {
+        background-color: #e2e8f0 !important;
+        border-color: #e2e8f0 !important;
+        color: #1e293b !important;
+    }
+
+    .fc .fc-button-primary:not(:disabled).fc-button-active,
+    .fc .fc-button-primary:not(:disabled):active {
+        background-color: #4338ca !important;
+        border-color: #4338ca !important;
+        color: #fff !important;
+        box-shadow: 0 4px 6px -1px rgba(67, 56, 202, 0.2);
+    }
+
+    /* Grid & Slots */
+    .fc-theme-standard td,
+    .fc-theme-standard th {
+        border-color: #f1f5f9 !important;
+    }
+
+    .fc-timegrid-slot {
+        height: 2.8rem !important;
+    }
+
+    .fc-timegrid-axis-cushion,
+    .fc-timegrid-slot-label-cushion {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    .fc-col-header-cell {
+        padding: 12px 0 !important;
+        background: #f8fafc;
+    }
+
+    .fc-col-header-cell-cushion {
+        color: #64748b !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+    }
+
+    /* Events */
+    .fc-event {
+        cursor: pointer;
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 4px 6px !important;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    }
+
+    .fc-event:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        z-index: 5;
+    }
+
+    .fc-event-main {
+        padding: 2px 4px !important;
+        font-weight: 500 !important;
+    }
+
+    /* Today & Current Time */
+    .fc-day-today {
+        background-color: rgba(67, 56, 202, 0.04) !important;
+    }
+
+    .fc-timegrid-now-indicator-line {
+        border-color: #ef4444 !important;
+        border-width: 2px !important;
+    }
+
+    .fc-timegrid-now-indicator-arrow {
+        border-color: #ef4444 !important;
+        border-top-color: transparent !important;
+        border-bottom-color: transparent !important;
+    }
+
+    /* Tooltip Customizado */
+    .calendar-tooltip {
+        position: absolute;
+        z-index: 1000;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(8px);
+        color: white;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        pointer-events: none;
+        display: none;
+        max-width: 280px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .calendar-tooltip strong {
+        color: #38bdf8;
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.85rem;
+    }
+
+    .calendar-tooltip span {
+        display: block;
+        opacity: 0.9;
+        margin-bottom: 3px;
+    }
+
+    .atividade-popover-trigger {
+        cursor: help;
+        padding: 4px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    .atividade-popover-trigger:hover {
+        background-color: rgba(67, 56, 202, 0.05);
+    }
+
+    .popover {
+        border: none;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        max-width: 300px;
+    }
+
+    .popover-header {
+        background-color: #f8fafc;
+        border-bottom: 1px solid #f1f5f9;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 12px 16px;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .popover-body {
+        padding: 16px;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: #475569;
+    }
 </style>
+{% endblock %}
 
-<h4 class="mb-4">Tarefas</h4>
-
-<div class="card mb-4">
-    <div class="card-header bg-primary text-white">
-        <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Nova Tarefa</h5>
-    </div>
-    <div class="card-body">
-        <form action="/tarefa/criar" method="POST" class="row g-3">
-            <div class="col-md-4">
-                <input type="text" class="form-control" name="titulo_checkpoint" placeholder="Título da tarefa" required>
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h3 fw-bold mb-2">Tarefas & Checkpoints</h1>
+                <p class="small opacity-75 mb-0">Monitore o progresso das operações, atribua novas tarefas e acompanhe o
+                    status de conclusão em cada unidade.</p>
             </div>
-            <div class="col-md-3">
-                <select class="form-select" id="id_grupo" onchange="filtrarLojas()">
-                    <option value="">Filtrar por grupo</option>
-                </select>
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-check2-square display-3 opacity-50"></i>
             </div>
-            <div class="col-md-3">
-                <select class="form-select" name="id_loja" id="id_loja">
-                    <option value="">Selecione uma loja</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <select class="form-select" name="id_atividade" id="id_atividade">
-                    <option value="">Selecione atividade</option>
-                </select>
-            </div>
-            <div class="col-md-12">
-                <textarea class="form-control" name="detalhes" placeholder="Detalhes da tarefa" rows="2"></textarea>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Data Início</label>
-                <input type="datetime-local" class="form-control" name="data_inicio">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Data Fim</label>
-                <input type="datetime-local" class="form-control" name="data_fim">
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-plus-lg"></i> Criar</button>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-header bg-dark text-white">
-        <h5 class="mb-0">Lista de Tarefas ({{ tarefas|length }})</h5>
+<div class="row g-4 mb-5">
+    <!-- Form Section -->
+    <div class="col-lg-4">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 fw-bold fs-6"><i class="bi bi-plus-circle-fill me-2 text-primary"></i>Nova Tarefa</h5>
+            </div>
+            <div class="card-body p-3">
+                <form action="/tarefa/criar" method="POST" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-custom">Título da Tarefa</label>
+                        <input type="text" class="form-control form-control-lg fs-6" name="titulo_checkpoint"
+                            placeholder="Ex: Conferência de Estoque" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Grupo de Trabalho</label>
+                        <select class="form-select" id="id_grupo" name="id_grupo" onchange="filtrarLojas()" required>
+                            <option value="">Todos os grupos</option>
+                            <!-- Carregado via JS -->
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Loja / Unidade</label>
+                        <select class="form-select" name="id_loja" id="id_loja" required>
+                            <option value="">Selecione uma loja</option>
+                            <!-- Carregado via JS -->
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Atividade</label>
+                        <select class="form-select" name="id_atividade" id="id_atividade">
+                            <option value="">Selecione atividade</option>
+                            <!-- Carregado via JS -->
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-custom">Detalhes / Observações</label>
+                        <textarea class="form-control" name="detalhes" rows="3"
+                            placeholder="Informações adicionais sobre a tarefa..."></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-custom">Início</label>
+                        <input type="datetime-local" class="form-control" name="data_inicio">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-custom">Fim</label>
+                        <input type="datetime-local" class="form-control" name="data_fim">
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
+                            <i class="bi bi-plus-lg me-2"></i>Agendar Tarefa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-    <div class="card-body">
+
+    <!-- Consolidated Section with Tabs -->
+    <div class="col-lg-8">
+        <div class="card card-custom">
+            <div class="card-header card-header-custom p-0 border-0">
+                <ul class="nav nav-tabs nav-fill" id="consolidationTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold py-3 border-0" id="groups-tab" data-bs-toggle="tab"
+                            data-bs-target="#groups-content" type="button" role="tab">
+                            <i class="bi bi-diagram-3-fill me-2"></i>Por Grupo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold py-3 border-0" id="stores-tab" data-bs-toggle="tab"
+                            data-bs-target="#stores-content" type="button" role="tab">
+                            <i class="bi bi-shop me-2"></i>Por Loja
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body p-0">
+                <div class="tab-content" id="consolidationTabsContent">
+                    <!-- Groups Tab Content -->
+                    <div class="tab-pane fade show active" id="groups-content" role="tabpanel"
+                        aria-labelledby="groups-tab">
+                        <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                            <table class="table table-hover table-consolidado mb-0 align-middle">
+                                <thead class="bg-light sticky-top">
+                                    <tr>
+                                        <th class="ps-4">Grupo de Trabalho</th>
+                                        <th class="text-center">Ações Grupo</th>
+                                        <th class="text-center">Aderência Grupo</th>
+                                        <th class="text-center">Concluído</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if grupos %}
+                                    {% for g in grupos %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-dark">{{ g.nome_grupo }}</div>
+                                            <div class="small text-muted d-flex gap-3">
+                                                <span><i class="bi bi-person-badge me-1"></i>{{ g.responsavel_nome if g.responsavel_nome else 'Sem responsável' }}</span>
+                                                {% if g.data_inicio or g.data_fim %}
+                                                <span><i class="bi bi-calendar-range me-1"></i>{{ g.data_inicio.strftime('%d/%m/%Y') if g.data_inicio else '?' }} - {{ g.data_fim.strftime('%d/%m/%Y') if g.data_fim else '?' }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge badge-soft-primary rounded-pill px-3">{{
+                                                g.total_atividades }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex align-items-center justify-content-center flex-column">
+                                                <div class="small fw-bold text-dark">{{ g.percentual_aderencia }}%</div>
+                                                <div class="progress progress-sm w-100 mt-1" style="max-width: 80px;">
+                                                    <div class="progress-bar {% if g.percentual_aderencia == 100 %}bg-success{% else %}bg-info{% endif %}"
+                                                        role="progressbar" style="width: {{ g.percentual_aderencia }}%">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="small text-muted fw-bold">{{ g.aderencia_count }}</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Stores Tab Content -->
+                    <div class="tab-pane fade" id="stores-content" role="tabpanel" aria-labelledby="stores-tab">
+                        <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                            <table class="table table-hover table-consolidado mb-0 align-middle">
+                                <thead class="bg-light sticky-top">
+                                    <tr>
+                                        <th class="ps-4">Loja / Unidade</th>
+                                        <th class="text-center">Progresso</th>
+                                        <th class="text-center">Aderência Global</th>
+                                        <th class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if lojas %}
+                                    {% for l in lojas %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-dark">{{ l.nome_loja }}</div>
+                                            <div class="small text-muted">
+                                                {% for g in l.grupos %}
+                                                <span class="badge bg-light text-dark border-0 p-0 me-1">{{ g.nome_grupo
+                                                    }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="small fw-bold">{{ l.aderencia_count }}/{{ l.total_atividades
+                                                }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex align-items-center justify-content-center flex-column">
+                                                <div class="small fw-bold text-dark">{{ l.percentual_aderencia }}%</div>
+                                                <div class="progress progress-sm w-100 mt-1" style="max-width: 80px;">
+                                                    <div class="progress-bar {% if l.percentual_aderencia == 100 %}bg-success{% else %}bg-info{% endif %}"
+                                                        role="progressbar" style="width: {{ l.percentual_aderencia }}%">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if l.percentual_aderencia == 100 %}
+                                            <i class="bi bi-check-circle-fill text-success" title="Concluído"></i>
+                                            {% elif l.percentual_aderencia > 0 %}
+                                            <i class="bi bi-play-circle-fill text-warning" title="Em andamento"></i>
+                                            {% else %}
+                                            <i class="bi bi-circle text-muted" title="Não iniciado"></i>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="card card-custom mb-3 border-0 shadow-sm">
+    <div class="card-body p-3">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label-custom">Responsável</label>
+                <select class="form-select border-0 bg-light" id="filtro-responsavel">
+                    <option value="">Todos os responsáveis</option>
+                    {% for r in responsaveis %}
+                    <option value="{{ r.id_responsavel }}" {% if f_responsavel==r.id_responsavel|string %}selected{%
+                        endif %}>{{ r.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom">Grupo de Trabalho</label>
+                <select class="form-select border-0 bg-light" id="filtro-grupo">
+                    <option value="">Todos os grupos</option>
+                    {% for g in grupos %}
+                    <option value="{{ g.id_grupo }}" data-responsavel="{{ g.id_responsavel or '' }}" {% if f_grupo==g.id_grupo|string %}selected{% endif %}>
+                        {{ g.nome_grupo }}{% if g.data_inicio or g.data_fim %} ({{ g.data_inicio.strftime('%d/%m') if g.data_inicio else '?' }} - {{ g.data_fim.strftime('%d/%m') if g.data_fim else '?' }}){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom">Atividade</label>
+                <select class="form-select border-0 bg-light" id="filtro-atividade">
+                    <option value="">Todas as atividades</option>
+                    {% for a in atividades_list %}
+                    <option value="{{ a.id_atividade }}" {% if f_atividade==a.id_atividade|string %}selected{% endif %}>
+                        {{ a.titulo_atividade }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-light w-100 fw-bold text-muted" onclick="limparFiltros()">
+                    <i class="bi bi-arrow-counterclockwise me-2"></i>Limpar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Calendar Section -->
+<div class="card card-custom mb-4">
+    <div class="card-header card-header-custom d-flex justify-content-between align-items-center py-4 px-4">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-calendar3 me-2"></i>Calendário de Tarefas</h5>
+    </div>
+    <div class="card-body p-4 p-lg-5">
+        <div id="calendarioTarefas" class="calendar-container"></div>
+    </div>
+</div>
+
+<!-- List Table Section -->
+<div class="card card-custom mb-5">
+    <div class="card-header card-header-custom d-flex justify-content-between align-items-center py-4 px-4">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2"></i>Listagem Geral de Tarefas</h5>
+        <div class="search-box">
+            <span class="badge bg-dark px-3 py-2 fw-normal"><span id="total-registros">{{ tarefas|length }}</span>
+                Registros</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
         {% if tarefas|length == 0 %}
-        <p class="text-muted text-center">Nenhuma tarefa cadastrada</p>
+        <div class="text-center py-5">
+            <i class="bi bi-clipboard-x display-1 text-light mb-3 d-block"></i>
+            <h5 class="text-muted">Nenhum dado encontrado</h5>
+        </div>
         {% else %}
         <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="d-none d-md-table-header">
+            <table class="table table-hover align-middle mb-0" id="tabela-tarefas">
+                <thead class="table-light">
                     <tr>
-                        <th>Status</th>
-                        <th>Título</th>
-                        <th>Loja</th>
-                        <th>Atividade</th>
-                        <th>Data Início</th>
-                        <th>Data Fim</th>
-                        <th>Ações</th>
+                        <th class="ps-4 border-0">Responsável</th>
+                        <th class="border-0">Grupo</th>
+                        <th class="border-0">Loja</th>
+                        <th class="border-0">Atividade</th>
+                        <th class="border-0">Tarefa / Checkpoint</th>
+                        <th class="border-0">Data Início</th>
+                        <th class="border-0">Data Fim</th>
+                        <th class="text-center border-0">Status</th>
+                        <th class="text-end pe-4 border-0">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for t in tarefas %}
-                    <tr class="{% if t.status == 1 %}table-success completed-task{% endif %}">
-                        <td data-label="Status">
+                    <tr data-grupo="{{ t.id_grupo or '' }}"
+                        data-responsavel="{{ t.grupo.id_responsavel if t.grupo and t.grupo.id_responsavel else '' }}"
+                        data-atividades="{{ t.checkpoint_atividades|map(attribute='id_atividade')|join(',') }}">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-person-circle me-2 text-primary opacity-75"></i>
+                                <span class="fw-bold small text-dark">
+                                    {{ t.grupo.responsavel_nome if t.grupo and t.grupo.responsavel_nome else 'Não
+                                    atribuído' }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if t.grupo %}
+                            <span class="badge badge-soft-primary px-2">{{ t.grupo.nome_grupo }}</span>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="small fw-bold">{{ t.loja.nome_loja if t.loja else '-' }}</div>
+                        </td>
+                        <td>
+                            {% if t.checkpoint_atividades %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for ca in t.checkpoint_atividades %}
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle"
+                                    title="{{ ca.atividade.descricao if ca.atividade and ca.atividade.descricao else '' }}">
+                                    {{ ca.atividade.titulo_atividade if ca.atividade else 'N/D' }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ t.titulo_checkpoint }}</div>
+                            {% if t.detalhes %}
+                            <div class="small text-muted text-truncate" style="max-width: 150px;"
+                                title="{{ t.detalhes }}">{{ t.detalhes }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="small">
+                                <i class="bi bi-calendar-event me-1"></i>
+                                {{ t.data_inicio.strftime('%d/%m/%Y %H:%M') if t.data_inicio else '-' }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ t.data_fim.strftime('%d/%m/%Y %H:%M') if t.data_fim else '-' }}
+                            </div>
+                        </td>
+                        <td class="text-center">
                             {% if t.status == 1 %}
-                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Concluída</span>
+                            <span
+                                class="badge bg-success-subtle text-success border border-success-subtle">Concluída</span>
                             {% else %}
-                            <span class="badge bg-warning text-dark"><i class="bi bi-clock"></i> Pendente</span>
+                            <span
+                                class="badge bg-warning-subtle text-warning border border-warning-subtle">Pendente</span>
                             {% endif %}
                         </td>
-                        <td data-label="Título">
-                            <strong>{{ t.titulo_checkpoint }}</strong>
-                            {% if t.detalhes %}<br><small class="text-muted">{{ t.detalhes }}</small>{% endif %}
-                        </td>
-                        <td data-label="Loja">{% if t.loja %}{{ t.loja.nome_loja }}{% else %}-{% endif %}</td>
-                        <td data-label="Atividade">{% if t.atividade %}<span class="badge bg-secondary">{{ t.atividade.titulo_atividade }}</span>{% else %}-{% endif %}</td>
-                        <td data-label="Ini">{{ t.data_inicio.strftime('%d/%m/%Y %H:%M') if t.data_inicio else '-' }}</td>
-                        <td data-label="Fim">{{ t.data_fim.strftime('%d/%m/%Y %H:%M') if t.data_fim else '-' }}</td>
-                        <td data-label="Ações">
-                            {% if t.status == 0 %}
-                            <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/concluir" method="POST"><button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i></button></form>
-                            {% else %}
-                            <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/reabrir" method="POST"><button type="submit" class="btn btn-warning btn-sm"><i class="bi bi-arrow-counterclockwise"></i></button></form>
-                            {% endif %}
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-outline-info btn-action" title="Visualizar"
+                                    onclick="visualizarTarefa({{ t.id_checkpoint_tarefa }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <a href="/tarefa/{{ t.id_checkpoint_tarefa }}/editar"
+                                    class="btn btn-outline-warning btn-action" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if t.status == 0 %}
+                                <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/concluir" method="POST"
+                                    class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success btn-action" title="Concluir">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form action="/tarefa/{{ t.id_checkpoint_tarefa }}/reabrir" method="POST"
+                                    class="d-inline">
+                                    <button type="submit" class="btn btn-outline-warning btn-action" title="Reabrir">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -109,49 +717,495 @@
 
 {% block extra_js %}
 <script>
-const gruposData = {{ grupos_json | safe }};
-const lojasData = {{ lojas_json | safe }};
-const atividadesData = {{ atividades_json | safe }};
+    const gruposData = {{ grupos_json | safe }};
+    const lojasData = {{ lojas_json | safe }};
+    const atividadesData = {{ atividades_json | safe }};
 
-functionocarGrupos() {
-    const grupoSelect = document.getElementById('id_grupo');
-    gruposData.forEach(g => {
-        const opt = document.createElement('option');
-        opt.value = g.id_grupo;
-        opt.textContent = g.nome_grupo;
-        grupoSelect.appendChild(opt);
+    function carregarGrupos() {
+        const grupoSelect = document.getElementById('id_grupo');
+        gruposData.forEach(g => {
+            const opt = document.createElement('option');
+            opt.value = g.id_grupo;
+            
+            let periodo = '';
+            if (g.data_inicio || g.data_fim) {
+                const dIni = g.data_inicio ? g.data_inicio.split('-').reverse().slice(0, 2).join('/') : '?';
+                const dFim = g.data_fim ? g.data_fim.split('-').reverse().slice(0, 2).join('/') : '?';
+                periodo = ` (${dIni} - ${dFim})`;
+            }
+            
+            opt.textContent = g.nome_grupo + periodo;
+            grupoSelect.appendChild(opt);
+        });
+        carregarLojas();
+        carregarAtividades();
+    }
+
+    function carregarLojas() {
+        const grupoId = document.getElementById('id_grupo').value;
+        const lojaSelect = document.getElementById('id_loja');
+        lojaSelect.innerHTML = '<option value="">Selecione uma loja</option>';
+
+        const lojasFiltradas = grupoId ? lojasData.filter(l => l.id_grupos.includes(parseInt(grupoId))) : lojasData;
+
+        lojasFiltradas.forEach(l => {
+            const opt = document.createElement('option');
+            opt.value = l.id_loja;
+            opt.textContent = l.nome_loja + (l.grupo_nome ? ' (' + l.grupo_nome + ')' : '');
+            lojaSelect.appendChild(opt);
+        });
+    }
+
+    function carregarAtividades() {
+        const atividadeSelect = document.getElementById('id_atividade');
+        if (atividadeSelect) {
+            atividadeSelect.innerHTML = '<option value="">Selecione atividade</option>';
+            atividadesData.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a.id_atividade;
+                opt.textContent = a.titulo_atividade;
+                atividadeSelect.appendChild(opt);
+            });
+        }
+    }
+
+    function filtrarLojas() { carregarLojas(); }
+    document.addEventListener('DOMContentLoaded', carregarGrupos);
+
+    const filtroResponsavel = document.getElementById('filtro-responsavel');
+    const filtroGrupo = document.getElementById('filtro-grupo');
+    const filtroAtividade = document.getElementById('filtro-atividade');
+    const tabelaTarefas = document.getElementById('tabela-tarefas');
+
+    function aplicarFiltros() {
+        const responsavelId = filtroResponsavel.value;
+        const grupoId = filtroGrupo.value;
+        const atividadeId = filtroAtividade.value;
+        let count = 0;
+
+        tabelaTarefas.querySelectorAll('tbody tr').forEach(row => {
+            const rowResponsavel = row.dataset.responsavel;
+            const rowGrupo = row.dataset.grupo;
+            const rowAtividades = row.dataset.atividades ? row.dataset.atividades.split(',') : [];
+
+            const responsavelMatch = !responsavelId || rowResponsavel == responsavelId;
+            const grupoMatch = !grupoId || rowGrupo == grupoId;
+            const atividadeMatch = !atividadeId || rowAtividades.includes(atividadeId);
+
+            if (responsavelMatch && grupoMatch && atividadeMatch) {
+                row.style.display = '';
+                count++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        document.getElementById('total-registros').textContent = count;
+    }
+
+    function filtrarGruposPorResponsavel() {
+        const responsavelId = filtroResponsavel.value;
+        const grupoAnterior = filtroGrupo.value;
+
+        filtroGrupo.innerHTML = '<option value="">Todos os grupos</option>';
+
+        gruposData.forEach(g => {
+            if (!responsavelId || g.id_responsavel == responsavelId) {
+                const opt = document.createElement('option');
+                opt.value = g.id_grupo;
+                
+                let periodo = '';
+                if (g.data_inicio || g.data_fim) {
+                    const dIni = g.data_inicio ? g.data_inicio.split('-').reverse().slice(0, 2).join('/') : '?';
+                    const dFim = g.data_fim ? g.data_fim.split('-').reverse().slice(0, 2).join('/') : '?';
+                    periodo = ` (${dIni} - ${dFim})`;
+                }
+                
+                opt.textContent = g.nome_grupo + periodo;
+                opt.dataset.responsavel = g.id_responsavel || '';
+                filtroGrupo.appendChild(opt);
+            }
+        });
+
+        if (grupoAnterior) {
+            const existe = Array.from(filtroGrupo.options).some(o => o.value == grupoAnterior);
+            if (existe) filtroGrupo.value = grupoAnterior;
+        }
+    }
+
+    function limparFiltros() {
+        filtroResponsavel.value = '';
+        filtroGrupo.value = '';
+        filtroAtividade.value = '';
+        filtrarGruposPorResponsavel();
+        aplicarFiltros();
+    }
+
+    filtroResponsavel.addEventListener('change', () => { filtrarGruposPorResponsavel(); aplicarFiltros(); atualizarCalendario(); });
+    filtroGrupo.addEventListener('change', () => { aplicarFiltros(); atualizarCalendario(); });
+    filtroAtividade.addEventListener('change', () => { aplicarFiltros(); atualizarCalendario(); });
+
+    filtrarGruposPorResponsavel();
+    aplicarFiltros();
+
+    const tarefasData = [
+        {% for t in tarefas %}{
+        id: {{ t.id_checkpoint_tarefa }},
+        titulo: '{{ t.titulo_checkpoint }}',
+        id_grupo: {{ t.id_grupo or 'null' }},
+        id_atividade: {{ t.id_atividade or 'null' }},
+        loja_nome: '{{ t.loja.nome_loja if t.loja else "" }}',
+        grupo_nome: '{{ t.grupo.nome_grupo if t.grupo else "" }}',
+        responsavel_id: {{ t.grupo.id_responsavel if t.grupo and t.grupo.id_responsavel else 'null' }},
+        responsavel_nome: '{{ t.grupo.responsavel_nome if t.grupo and t.grupo.responsavel_nome else "Não atribuído" }}',
+        status: {{ t.status }},
+        data_inicio: {% if t.data_inicio %}'{{ t.data_inicio.strftime('%Y-%m-%dT%H:%M') }}'{% else %}null{% endif %},
+        data_fim: {% if t.data_fim %}'{{ t.data_fim.strftime('%Y-%m-%dT%H:%M') }}'{% else %}null{% endif %},
+        atividade_descricao: {{ (t.atividade.descricao if t.atividade and t.atividade.descricao else "") | tojson | safe }},
+        detalhes_checkpoint: {{ (t.detalhes if t.detalhes else "") | tojson | safe }}
+    }{% if not loop.last %}, {% endif %}{% endfor %}
+];
+
+    function criarEventosCalendario() {
+        const responsavelId = filtroResponsavel.value ? parseInt(filtroResponsavel.value) : null;
+        const grupoId = filtroGrupo.value ? parseInt(filtroGrupo.value) : null;
+        const atividadeId = filtroAtividade.value ? parseInt(filtroAtividade.value) : null;
+
+        const tarefasFiltradas = tarefasData
+            .filter(t => {
+                const matchResponsavel = !responsavelId || t.responsavel_id === responsavelId;
+                const matchGrupo = !grupoId || t.id_grupo === grupoId;
+                const matchAtividade = !atividadeId || t.id_atividade === atividadeId;
+                const hasDataInicio = t.data_inicio !== null;
+                return matchResponsavel && matchGrupo && matchAtividade && hasDataInicio;
+            });
+
+        // Agrupar tarefas por período (start + end)
+        const gruposPeriodo = {};
+        tarefasFiltradas.forEach(t => {
+            const key = t.data_inicio + '|' + (t.data_fim || '');
+            if (!gruposPeriodo[key]) {
+                gruposPeriodo[key] = [];
+            }
+            gruposPeriodo[key].push(t);
+        });
+
+        const eventos = [];
+        Object.values(gruposPeriodo).forEach(tarefasGrupo => {
+            const t = tarefasGrupo[0];
+            const horaInicio = t.data_inicio ? t.data_inicio.split('T')[1].substring(0, 5) : '';
+            const horaFim = t.data_fim ? t.data_fim.split('T')[1].substring(0, 5) : '';
+
+            if (tarefasGrupo.length === 1) {
+                // Uma única tarefa - exibir normalmente
+                const cor = t.status === 1 ? '#059669' : '#d97706';
+                eventos.push({
+                    title: (t.loja_nome ? t.loja_nome + ' | ' : '') + t.titulo + ' (' + t.responsavel_nome + ')',
+                    start: t.data_inicio,
+                    end: t.data_fim,
+                    backgroundColor: cor,
+                    borderColor: cor,
+                    extendedProps: {
+                        tipo: 'unico',
+                        task: t,
+                        titulo: t.titulo,
+                        loja: t.loja_nome,
+                        grupo: t.grupo_nome,
+                        responsavel: t.responsavel_nome,
+                        status: t.status,
+                        horaInicio: horaInicio,
+                        horaFim: horaFim
+                    }
+                });
+            } else {
+                // Múltiplas tarefas no mesmo período - agrupar
+                const todasConcluidas = tarefasGrupo.every(t => t.status === 1);
+                const cor = todasConcluidas ? '#059669' : '#d97706';
+                const tituloDisplay = tarefasGrupo.length + ' tarefas | ' + horaInicio + '-' + horaFim;
+
+                eventos.push({
+                    title: tituloDisplay,
+                    start: t.data_inicio,
+                    end: t.data_fim,
+                    backgroundColor: cor,
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    extendedProps: {
+                        tipo: 'agrupado',
+                        tarefas: tarefasGrupo,
+                        quantidade: tarefasGrupo.length,
+                        horaInicio: horaInicio,
+                        horaFim: horaFim
+                    }
+                });
+            }
+        });
+
+        return eventos;
+    }
+
+    function renderTaskDetail(t) {
+        const statusBadge = t.status === 1 ? 'badge-soft-success' : 'badge-soft-warning';
+        const statusText = t.status === 1 ? 'Concluída' : 'Pendente';
+
+        const fmtInicio = t.data_inicio ? t.data_inicio.replace('T', ' ') : '-';
+        const fmtFim = t.data_fim ? t.data_fim.replace('T', ' ') : '-';
+
+        const actionHtml = t.status === 0
+            ? `<div class="d-flex gap-2 mt-4">
+               <a href="/tarefa/${t.id}/editar" class="btn btn-outline-warning flex-grow-1 py-2 fw-bold">
+                   <i class="bi bi-pencil me-2"></i>Editar
+               </a>
+               <form action="/tarefa/${t.id}/concluir" method="POST" class="flex-grow-1">
+                   <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm">
+                       <i class="bi bi-check-lg me-2"></i>Marcar como OK
+                   </button>
+               </form>
+           </div>`
+            : `<div class="d-flex gap-2 mt-4">
+               <a href="/tarefa/${t.id}/editar" class="btn btn-outline-warning flex-grow-1 py-2 fw-bold">
+                   <i class="bi bi-pencil me-2"></i>Editar
+               </a>
+               <form action="/tarefa/${t.id}/reabrir" method="POST" class="flex-grow-1">
+                   <button type="submit" class="btn btn-warning w-100 py-2 fw-bold shadow-sm">
+                       <i class="bi bi-arrow-counterclockwise me-2"></i>Marcar como Pendente
+                   </button>
+               </form>
+           </div>`;
+
+        return `
+        <div class="text-center mb-4">
+            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <i class="bi bi-clipboard-check fs-3"></i>
+            </div>
+            <h5 class="fw-bold mb-1">${t.titulo}</h5>
+            <span class="badge ${statusBadge} px-3 py-2">${statusText}</span>
+        </div>
+        
+        <div class="list-group list-group-flush rounded-3 border mb-3">
+            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                <span class="text-muted small"><i class="bi bi-person me-2"></i>Responsável</span>
+                <span class="fw-bold">${t.responsavel_nome || 'Não atribuído'}</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                <span class="text-muted small"><i class="bi bi-diagram-3 me-2"></i>Grupo</span>
+                <span class="fw-bold">${t.grupo_nome || 'Não definido'}</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                <span class="text-muted small"><i class="bi bi-shop me-2"></i>Loja</span>
+                <span class="fw-bold">${t.loja_nome || 'Não definida'}</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                <span class="text-muted small"><i class="bi bi-clock me-2"></i>Horário</span>
+                <span class="fw-bold text-primary">${fmtInicio} às ${fmtFim}</span>
+            </div>
+        </div>
+
+        ${t.atividade_descricao ? `
+        <div class="p-3 bg-light rounded-3 mb-3 text-start">
+            <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-info-circle me-2"></i>Descrição da Atividade</h6>
+            <div class="small text-dark" style="white-space: pre-wrap;">${t.atividade_descricao}</div>
+        </div>
+        ` : ''}
+
+        ${t.detalhes_checkpoint ? `
+        <div class="p-3 bg-light rounded-3 text-start mb-3">
+            <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-card-text me-2"></i>Detalhes do Checkpoint</h6>
+            <div class="small text-dark" style="white-space: pre-wrap;">${t.detalhes_checkpoint}</div>
+        </div>
+        ` : ''}
+
+        ${actionHtml}
+    `;
+    }
+
+    function visualizarTarefa(id) {
+        const task = tarefasData.find(t => t.id === id);
+        if (task) {
+            const modal = new bootstrap.Modal(document.getElementById('eventDetailModal'));
+            document.getElementById('eventDetailContent').innerHTML = renderTaskDetail(task);
+            modal.show();
+        }
+    }
+
+    const calendarEl = document.getElementById('calendarioTarefas');
+    let calendar;
+
+    function initCalendar() {
+        const eventos = criarEventosCalendario();
+
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'timeGridWeek',
+            locale: 'pt-br',
+            titleFormat: { month: 'long', year: 'numeric' },
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            },
+            buttonText: {
+                today: 'Hoje',
+                month: 'Mês',
+                week: 'Semana'
+            },
+            events: eventos,
+            nowIndicator: true,
+            expandRows: true,
+            eventClick: function (info) {
+                const props = info.event.extendedProps;
+
+                if (props.tipo === 'agrupado') {
+                    // Exibir lista de todas as tarefas do grupo
+                    let detalhesTarefas = `
+                    <div class="d-flex align-items-center mb-4 p-3 bg-light rounded-3">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="bi bi-layers-fill"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">${props.quantidade} Tarefas Agrupadas</h6>
+                            <small class="text-muted">${props.horaInicio} - ${props.horaFim}</small>
+                        </div>
+                    </div>
+                `;
+
+                    props.tarefas.forEach((t, i) => {
+                        const statusBadge = t.status === 1 ? 'badge-soft-success' : 'badge-soft-warning';
+                        const statusText = t.status === 1 ? 'Concluída' : 'Pendente';
+
+                        const actionButton = t.status === 0
+                            ? `<form action="/tarefa/${t.id}/concluir" method="POST" class="d-inline">
+                               <button type="submit" class="btn btn-sm btn-outline-success border-0 px-2" title="Concluir">
+                                   <i class="bi bi-check-lg me-1"></i>OK
+                               </button>
+                           </form>`
+                            : `<form action="/tarefa/${t.id}/reabrir" method="POST" class="d-inline">
+                               <button type="submit" class="btn btn-sm btn-outline-warning border-0 px-2" title="Reabrir">
+                                   <i class="bi bi-arrow-counterclockwise me-1"></i>Pendente
+                               </button>
+                           </form>`;
+
+                        detalhesTarefas += `
+                        <div class="card border-0 bg-light mb-3 hover-shadow-sm transition-all">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="fw-bold mb-0 text-dark">${t.titulo}</h6>
+                                    <span class="badge ${statusBadge} border-0">${statusText}</span>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <div class="small text-muted"><i class="bi bi-shop me-1"></i>${t.loja_nome || 'N/D'}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="small text-muted"><i class="bi bi-person me-1"></i>${t.responsavel_nome || 'N/D'}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="small text-muted"><i class="bi bi-diagram-3 me-1"></i>${t.grupo_nome || 'N/D'}</div>
+                                    </div>
+                                </div>
+                                <div class="text-end border-top pt-2">
+                                    <a href="/tarefa/${t.id}/editar" class="btn btn-sm btn-outline-warning border-0 me-1" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    ${actionButton}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    });
+
+                    const modal = new bootstrap.Modal(document.getElementById('eventDetailModal'));
+                    document.getElementById('eventDetailContent').innerHTML = detalhesTarefas;
+                    modal.show();
+                } else {
+                    // Evento único
+                    const modal = new bootstrap.Modal(document.getElementById('eventDetailModal'));
+                    document.getElementById('eventDetailContent').innerHTML = renderTaskDetail(props.task);
+                    modal.show();
+                }
+            },
+            eventDisplay: 'block',
+            dayMaxEvents: 3,
+            height: 650,
+            slotMinTime: '07:00:00',
+            slotMaxTime: '18:00:00',
+            allDaySlot: false,
+            eventMouseEnter: function (info) {
+                const props = info.event.extendedProps;
+                const tooltip = document.getElementById('calendar-tooltip');
+
+                if (props.tipo === 'agrupado') {
+                    tooltip.innerHTML = `
+                    <strong><i class="bi bi-layers-half me-2"></i>${props.quantidade} Tarefas Agrupadas</strong>
+                    <span><i class="bi bi-clock me-2"></i>${props.horaInicio || '-'} às ${props.horaFim || '-'}</span>
+                    <div class="mt-2 pt-2 border-top border-white border-opacity-10 small opacity-75">
+                        <i class="bi bi-info-circle me-1"></i>Clique para listar todas
+                    </div>
+                `;
+                } else {
+                    tooltip.innerHTML = `
+                    <strong>${props.titulo}</strong>
+                    <span><i class="bi bi-person me-2"></i>${props.responsavel || 'Não atribuído'}</span>
+                    <span><i class="bi bi-shop me-2"></i>${props.loja || 'Não definida'}</span>
+                    <span><i class="bi bi-clock me-2"></i>${props.horaInicio || '-'} às ${props.horaFim || '-'}</span>
+                `;
+                }
+                tooltip.style.display = 'block';
+            },
+            eventMouseLeave: function () {
+                document.getElementById('calendar-tooltip').style.display = 'none';
+            },
+            eventMouseMove: function (info) {
+                const tooltip = document.getElementById('calendar-tooltip');
+                tooltip.style.left = (info.jsEvent.pageX + 10) + 'px';
+                tooltip.style.top = (info.jsEvent.pageY + 10) + 'px';
+            }
+        });
+
+        calendar.render();
+    }
+
+    function atualizarCalendario() {
+        if (calendar) {
+            const eventos = criarEventosCalendario();
+
+            calendar.getEvents().forEach(e => e.remove());
+            eventos.forEach(e => calendar.addEvent(e));
+
+            if (eventos.length > 0) {
+                calendar.gotoDate(eventos[0].start);
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initCalendar();
+
+        // Inicializar Popovers de Atividade
+        const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        popoverTriggerList.map(function (popoverTriggerEl) {
+            return new bootstrap.Popover(popoverTriggerEl);
+        });
+
+        const eventosIniciais = calendar.getEvents();
+        if (eventosIniciais.length > 0) {
+            calendar.gotoDate(eventosIniciais[0].start);
+        }
     });
-    carregarLojas();
-    carregarAtividades();
-}
-
-function carregarLojas() {
-    const grupoId = document.getElementById('id_grupo').value;
-    const lojaSelect = document.getElementById('id_loja');
-    lojaSelect.innerHTML = '<option value="">Selecione uma loja</option>';
-    
-    const lojasFiltradas = grupoId ? lojasData.filter(l => l.id_grupo == grupoId) : lojasData;
-    
-    lojasFiltradas.forEach(l => {
-        const opt = document.createElement('option');
-        opt.value = l.id_loja;
-        opt.textContent = l.nome_loja + (l.grupo_nome ? ' (' + l.grupo_nome + ')' : '');
-        lojaSelect.appendChild(opt);
-    });
-}
-
-function carregarAtividades() {
-    const atividadeSelect = document.getElementById('id_atividade');
-    atividadeSelect.innerHTML = '<option value="">Selecione atividade</option>';
-    atividadesData.forEach(a => {
-        const opt = document.createElement('option');
-        opt.value = a.id_atividade;
-        opt.textContent = a.titulo_atividade;
-        atividadeSelect.appendChild(opt);
-    });
-}
-
-function filtrarLojas() { carregarLojas(); }
-document.addEventListener('DOMContentLoaded', carregarGrupos);
 </script>
+
+<!-- Tooltip para Calendário -->
+<div id="calendar-tooltip" class="calendar-tooltip"></div>
+
+<!-- Modal Detalhes Evento -->
+<div class="modal fade" id="eventDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">Detalhes da Tarefa</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="eventDetailContent"></div>
+        </div>
+    </div>
+</div>
 {% endblock %}

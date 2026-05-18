@@ -9,6 +9,8 @@ class DivisaoBandeira(db.Model):
     nome_divisao = db.Column(db.String(100), nullable=False)
     descricao = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    grupos = db.relationship('GrupoTrabalho', back_populates='divisao', lazy=True)
 
     def to_dict(self):
         return {

@@ -16,14 +16,23 @@
                 <input type="text" class="form-control" name="cnpj" value="{{ loja.cnpj or '' }}">
             </div>
 
-            <div class="col-12 col-sm-6 col-md-4">
-                <label class="form-label">Grupo</label>
-                <select class="form-select" name="id_grupo">
-                    <option value="">Sem grupo</option>
+            <div class="col-12">
+                <label class="form-label fw-bold">Grupos de Trabalho</label>
+                <div class="border rounded p-3 bg-light" style="max-height: 200px; overflow-y: auto;">
                     {% for g in grupos %}
-                    <option value="{{ g.id_grupo }}" {% if loja.id_grupo == g.id_grupo %}selected{% endif %}>{{ g.nome_grupo }}</option>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="id_grupos" value="{{ g.id_grupo }}" 
+                               id="grupo_{{ g.id_grupo }}" 
+                               {% if g in loja.grupos %}checked{% endif %}>
+                        <label class="form-check-label" for="grupo_{{ g.id_grupo }}">
+                            {{ g.nome_grupo }}
+                        </label>
+                    </div>
                     {% endfor %}
-                </select>
+                    {% if not grupos %}
+                    <span class="text-muted small">Nenhum grupo cadastrado</span>
+                    {% endif %}
+                </div>
             </div>
 
             <div class="col-12 col-sm-6 col-md-4">
